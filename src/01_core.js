@@ -70,21 +70,27 @@ const grade = c => GR[c >> 16] << 16 | GG[c >> 8 & 255] << 8 | GB[c & 255];
 // ---- frame buffer. FC = colour (0xRRGGBB), FZ = height of the visible point in pixels.
 // On one screen pixel a higher point is always nearer the camera, so height doubles as depth.
 let W = 480, H = 270, FC, FZ, SM, smId = 1, IMG, OUT, camX = 0, camY = 0;
+// Four picture layers: the world, the moving figures (each placed between pixels), effects, and the interface.
+let EZ, WIMG, WO, XIMG, XB, xUsed = false, AIMG, AB, camFx = 0, camFy = 0, ZM = 1, AL = 1, KS = 1;
+const ATW = 1024, ATH = 768, ED = []; let atX = 0, atY = 0, atH = 0;
 function sizeFrame(w, h, ctx) {
-  W = w; H = h; FC = new Int32Array(w * h); FZ = new Float32Array(w * h); SM = new Uint16Array(w * h);
-  IMG = ctx.createImageData(w, h); OUT = new Uint32Array(IMG.data.buffer);
+  W = w; H = h; FC = new Int32Array(w * h); FZ = new Float32Array(w * h); EZ = new Float32Array(w * h); LM = new Float32Array(w * h); SM = new Uint16Array(w * h);
+  IMG = ctx.createImageData(w, h); OUT = new Uint32Array(IMG.data.buffer); WIMG = ctx.createImageData(w, h); WO = new Uint32Array(WIMG.data.buffer); XIMG = ctx.createImageData(w, h); XB = new Uint32Array(XIMG.data.buffer);
+  if (!AIMG) { AIMG = ctx.createImageData(ATW, ATH); AB = new Uint32Array(AIMG.data.buffer); }
 }
+const lut = c => LUT[(c >> 19) << 10 | (c >> 11 & 31) << 5 | (c >> 3 & 31)], lutG = c => LUT[(GR[c >> 16] >> 3) << 10 | (GG[c >> 8 & 255] >> 3) << 5 | GB[c & 255] >> 3];
+function atlas(w, h) { if (atX + w > ATW) { atX = 0; atY += atH; atH = 0; } if (atY + h > ATH) return -1; const r = atY * ATW + atX; atX += w; if (h > atH) atH = h; return r; }
 
 // ===== model raster: every shape is drawn into the current target G with a height test =====
-let G = null;
+let G = null, GS = 1; // GS = drawing scale of the model (children are smaller, portraits larger)
 const LV = { r: .60, u: .52, c: .608 };   // light for characters in view space (right, up, toward camera)
 const SUN = (() => { const v = [.64, -.36, .46], l = hyp(...v); return v.map(a => a / l); })();
 const SV = { r: (SUN[0] - SUN[1]) * .7071, u: -.3536 * (SUN[0] + SUN[1]) + .866 * SUN[2], c: .6124 * (SUN[0] + SUN[1]) + .5 * SUN[2] };
 const newTarget = (w, h, bake) => ({ w, h, ox: 0, oy: 0, c: new Int32Array(w * h), z: new Float32Array(w * h).fill(-9999), s: bake ? new Int32Array(w * h) : null, x0: w, y0: h, x1: 0, y1: 0, cano: null });
 const TMP = newTarget(360, 300);
-function begin(x, y, z) { // start a character model centred on a world point
+function begin(x, y, z, gs = 1) { // start a character model centred on a world point
   G = TMP; if (G.x1 >= G.x0) for (let j = max(0, G.y0); j <= min(G.h - 1, G.y1); j++) G.z.fill(-9999, j * G.w + max(0, G.x0), j * G.w + min(G.w, G.x1 + 1));
-  G.x0 = G.w; G.y0 = G.h; G.x1 = 0; G.y1 = 0; G.ox = Math.round((x - y) * 16) - 180; G.oy = Math.round((x + y) * 8 - z * VZ) - 205;
+  G.x0 = G.w; G.y0 = G.h; G.x1 = 0; G.y1 = 0; GS = gs; G.ax = (x - y) * 16; G.ay = (x + y) * 8 - z * VZ; G.ox = G.ax * gs - 180; G.oy = G.ay * gs - 205; G.zo = z * VZ * (1 - gs);
 }
 const bb = (a, b, c, d) => { if (a < G.x0) G.x0 = a; if (b < G.y0) G.y0 = b; if (c > G.x1) G.x1 = c; if (d > G.y1) G.y1 = d; };
 const pick = (ramp, v, d) => { const n = ramp.length - 1; let i = Math.round(v * n + d); return ramp[i < 0 ? 0 : i > n ? n : i]; };
@@ -105,7 +111,7 @@ function put(i, zp, ramp, nr, nu, nc, px, py, mf, lx, ly, lz) {
   }
 }
 function ball(x, y, z, r, ramp, mf) {
-  const cx = (x - y) * 16 - G.ox, cy = (x + y) * 8 - z * VZ - G.oy, R = max(.72, r * PX), cz = z * VZ, R2 = R * R;
+  const cx = (x - y) * 16 * GS - G.ox, cy = ((x + y) * 8 - z * VZ) * GS - G.oy, R = max(.72, r * PX * GS), cz = z * VZ * GS, R2 = R * R;
   const x0 = max(0, Math.ceil(cx - R - .5)), x1 = min(G.w - 1, floor(cx + R - .5)), y0 = max(0, Math.ceil(cy - R - .5)), y1 = min(G.h - 1, floor(cy + R - .5));
   if (x1 < x0 || y1 < y0) { const px = floor(cx), py = floor(cy); if (px >= 0 && py >= 0 && px < G.w && py < G.h) { const i = py * G.w + px; if (cz > G.z[i]) { put(i, cz, ramp, 0, .5, .8, px, py, mf, 0, 0, 0); bb(px, py, px, py); } } return; }
   bb(x0, y0, x1, y1);
@@ -116,13 +122,13 @@ function ball(x, y, z, r, ramp, mf) {
   }
 }
 function cap(a, b, ra, rb, ramp, mf) { // tapered limb
-  const d = hyp((a[0] - b[0] - a[1] + b[1]) * 16, (a[0] - b[0] + a[1] - b[1]) * 8 - (a[2] - b[2]) * VZ), n = max(1, Math.ceil(d / max(.9, min(ra, rb) * PX * .7)));
+  const d = hyp((a[0] - b[0] - a[1] + b[1]) * 16, (a[0] - b[0] + a[1] - b[1]) * 8 - (a[2] - b[2]) * VZ) * GS, n = max(1, Math.ceil(d / max(.9, min(ra, rb) * PX * GS * (GS > 1.6 ? .22 : .7))));
   for (let k = 0; k <= n; k++) { const t = k / n; ball(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(ra, rb, t), ramp, mf); }
 }
 // ellipsoid with free axes. a1,a2,a3 = unit axes in world space, l1..l3 = half lengths. mf gets local -1..1 coords.
 function ell(p, a1, a2, a3, l1, l2, l3, ramp, mf) {
-  const cx = (p[0] - p[1]) * 16 - G.ox, cy = (p[0] + p[1]) * 8 - p[2] * VZ - G.oy, cz = p[2] * VZ, V = [];
-  for (const [a, l] of [[a1, l1], [a2, l2], [a3, l3]]) V.push([(a[0] - a[1]) * .7071, -.3536 * (a[0] + a[1]) + .866 * a[2], .6124 * (a[0] + a[1]) + .5 * a[2], l * PX]);
+  const cx = (p[0] - p[1]) * 16 * GS - G.ox, cy = ((p[0] + p[1]) * 8 - p[2] * VZ) * GS - G.oy, cz = p[2] * VZ * GS, V = [];
+  for (const [a, l] of [[a1, l1], [a2, l2], [a3, l3]]) V.push([(a[0] - a[1]) * .7071, -.3536 * (a[0] + a[1]) + .866 * a[2], .6124 * (a[0] + a[1]) + .5 * a[2], l * PX * GS]);
   let m11 = 0, m12 = 0, m13 = 0, m22 = 0, m23 = 0, m33 = 0, ex = 0, ey = 0;
   for (const v of V) { const k = 1 / (v[3] * v[3]); m11 += v[0] * v[0] * k; m12 += v[0] * v[1] * k; m13 += v[0] * v[2] * k; m22 += v[1] * v[1] * k; m23 += v[1] * v[2] * k; m33 += v[2] * v[2] * k; ex += (v[0] * v[3]) ** 2; ey += (v[1] * v[3]) ** 2; }
   ex = Math.sqrt(ex); ey = Math.sqrt(ey);
@@ -138,13 +144,13 @@ function ell(p, a1, a2, a3, l1, l2, l3, ramp, mf) {
 function tri(a, b, c, ramp, mf, nrm) {
   let nx, ny, nz; if (nrm) [nx, ny, nz] = nrm; else { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; nx = uy * vz - uz * vy; ny = uz * vx - ux * vz; nz = ux * vy - uy * vx; const l = hyp(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; }
   let nr = (nx - ny) * .7071, nu = -.3536 * (nx + ny) + .866 * nz, nc = .6124 * (nx + ny) + .5 * nz; if (nc < 0) { nr = -nr; nu = -nu; nc = -nc; }
-  const ax = (a[0] - a[1]) * 16 - G.ox, ay = (a[0] + a[1]) * 8 - a[2] * VZ - G.oy, bx = (b[0] - b[1]) * 16 - G.ox, by = (b[0] + b[1]) * 8 - b[2] * VZ - G.oy, cx = (c[0] - c[1]) * 16 - G.ox, cy = (c[0] + c[1]) * 8 - c[2] * VZ - G.oy;
+  const ax = (a[0] - a[1]) * 16 * GS - G.ox, ay = ((a[0] + a[1]) * 8 - a[2] * VZ) * GS - G.oy, bx = (b[0] - b[1]) * 16 * GS - G.ox, by = ((b[0] + b[1]) * 8 - b[2] * VZ) * GS - G.oy, cx = (c[0] - c[1]) * 16 * GS - G.ox, cy = ((c[0] + c[1]) * 8 - c[2] * VZ) * GS - G.oy;
   const A = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (abs(A) < .01) return;
   const x0 = max(0, floor(min(ax, bx, cx))), x1 = min(G.w - 1, Math.ceil(max(ax, bx, cx))), y0 = max(0, floor(min(ay, by, cy))), y1 = min(G.h - 1, Math.ceil(max(ay, by, cy))); if (x1 < x0 || y1 < y0) return; bb(x0, y0, x1, y1);
   const e = -.0005;
   for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
     const x = px + .5, y = py + .5, w1 = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / A, w2 = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / A, w0 = 1 - w1 - w2; if (w0 < e || w1 < e || w2 < e) continue;
-    const zp = (a[2] * w0 + b[2] * w1 + c[2] * w2) * VZ, i = py * G.w + px; if (zp <= G.z[i]) continue;
+    const zp = (a[2] * w0 + b[2] * w1 + c[2] * w2) * VZ * GS, i = py * G.w + px; if (zp <= G.z[i]) continue;
     put(i, zp, ramp, nr, nu, nc, px, py, mf, w1, w2, 0);
   }
 }
@@ -168,23 +174,33 @@ function ik(a, t, l1, l2, hint) { // two-bone joint position
   return [V3.add(V3.add(a, u, k), p, h), t];
 }
 let RL = null; // water level to mirror characters in, or null
-// copy the finished model into the frame with ink outline, occlusion silhouette and ground shadow
+let ELS = []; // lights that can reach the figure being finished
+let WARM = false, LK = 0, LM; // at night, lamps keep their own colour instead of turning blue
+function litc(c, X, Y, z) { LK = 0; const u = (Y + camY + .5 + z) / 8, d = (X + camX + .5) / 16; for (const l of ELS) { const dx = (u + d) / 2 - l.x, dy = (u - d) / 2 - l.y, dz = z / VZ - l.z, q = Math.sqrt(dx * dx + dy * dy + dz * dz) / l.r; if (q >= 1) continue; const m = floor((1 - q) * 5 + .5) / 5 * (l.k === undefined ? 1 : l.k), lc = l.c; if (m <= 0) continue; if (m > LK) LK = m; c = min(255, (c >> 16) * (1 + (lc >> 16) / 255 * m) + (lc >> 16) * m * .10) << 16 | min(255, (c >> 8 & 255) * (1 + (lc >> 8 & 255) / 255 * m) + (lc >> 8 & 255) * m * .10) << 8 | min(255, (c & 255) * (1 + (lc & 255) / 255 * m) + (lc & 255) * m * .08); } return c; }
+// finish a model. o.world: part of the scenery grid. Otherwise it becomes a sprite that can sit between pixels.
 function comp(o = {}) {
-  const T = TMP, x0 = max(1, T.x0 - 1), y0 = max(1, T.y0 - 1), x1 = min(T.w - 2, T.x1 + 1), y1 = min(T.h - 2, T.y1 + 1), dx = T.ox - camX, dy = T.oy - camY, w = T.w, gz = o.g === undefined ? null : o.g * VZ;
-  if (dx + x1 < 0 || dy + y1 < 0 || dx + x0 >= W + 120 || dy + y0 >= H) return;
-  const fl = o.flash || 0, fc = o.fc || 0xffffff, dis = o.dis || 0, gh = o.ghost || 0, out = o.out === undefined ? INK : o.out, tint = o.tint || 0, tc = o.tc || 0;
+  const T = TMP; if (T.x1 < T.x0) return; const x0 = max(1, T.x0 - 1), y0 = max(1, T.y0 - 1), x1 = min(T.w - 2, T.x1 + 1), y1 = min(T.h - 2, T.y1 + 1), wx = T.ax - 180, wy = T.ay - 205, dx = Math.round(wx) - camX, dy = Math.round(wy) - camY, w = T.w, zo = T.zo, gz = o.g === undefined || o.g === null ? null : o.g * VZ; GS = 1;
+  if (dx + x1 < 0 || dy + y1 < 0 || dx + x0 >= W + 120 || dy + y0 >= H + 40) return;
+  const fl = o.flash || 0, fc = o.fc || 0xffffff, dis = o.dis || 0, gh = o.ghost || 0, out = o.out === undefined ? INK : o.out, tint = o.tint || 0, tc = o.tc || 0, wl = o.wl === undefined ? -999 : o.wl;
   if (gz !== null && !gh) { const id = smId++; if (smId > 65000) { smId = 1; SM.fill(0); } const kx = -SUN[0] / SUN[2] * .62 / VZ, ky = -SUN[1] / SUN[2] * .62 / VZ, sx = (kx - ky) * 16, sy = (kx + ky) * 8;
-    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const z = T.z[j * w + i]; if (z < -999 || (dis && hash(i, j) < dis)) continue; const h = z - gz; if (h < -3) continue;
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { let z = T.z[j * w + i]; if (z < -999 || (dis && hash(i, j) < dis)) continue; z += zo; const h = z - gz; if (h < -3) continue;
       const X = Math.round(i + dx + sx * h), Y = Math.round(j + dy + h + sy * h);
       for (let q = 0; q < 2; q++) { const x = X + q; if (x < 0 || Y < 0 || x >= W || Y >= H) continue; const k = Y * W + x; if (SM[k] === id || abs(FZ[k] - gz) > 9) continue; SM[k] = id; FC[k] = mixc(FC[k], 0x1c1440, .40); } } }
-  for (let j = y0; j <= y1; j++) { const Y = j + dy; if (Y < 0 || Y >= H) continue; for (let i = x0; i <= x1; i++) { const X = i + dx; if (X < 0 || X >= W) continue;
-    const k = j * w + i, z = T.z[k], f = Y * W + X;
+  const wld = o.world, sw = x1 - x0 + 1, sh = y1 - y0 + 1; let at = 0, p0 = 0; if (!wld) { at = atlas(sw, sh); if (at < 0) return; const lx = T.ax - camX, ly = T.ay - camY; ELS = NLIT ? NLIT.filter(l => (l.k === undefined || l.k > .02) && abs((l.x - l.y) * 16 - camX - lx) < l.r * PX + 90 && abs((l.x + l.y) * 8 - l.z * VZ - camY - ly) < l.r * PX + 110) : []; }
+  const DZ = wld ? FZ : EZ;
+  for (let j = y0; j <= y1; j++) { const Y = j + dy; p0 = wld ? 0 : at + (j - y0) * ATW; for (let i = x0; i <= x1; i++) { const X = i + dx, A = wld ? 0 : p0 + i - x0; if (X < 0 || Y < 0 || X >= W || Y >= H) { if (!wld) AB[A] = 0; continue; }
+    const k = j * w + i, f = Y * W + X; let z = T.z[k], c = -1, zz = 0;
     if (z > -999) {
-      if (dis && hash(i, j) < dis) continue; if (gh && (X + Y & 1)) continue;
-      let c = T.c[k];
-      if (T.z[k + 1] - z > 9 || T.z[k - 1] - z > 9 || T.z[k - w] - z > 12 || T.z[k + w] - z > 9) c = mixc(c, out, .62);
-      if (tint) c = mixc(c, tc, tint); if (fl) c = mixc(c, fc, fl);
-      if (z + 1.5 >= FZ[f]) { FC[f] = c; FZ[f] = z; if (RL !== null && z > RL) reflOf(X, Y, z, RL, c); } else if (o.sil && !(X + Y & 1)) { FC[f] = mixc(o.sil, c, .35); }
-    } else if (!gh) { const a = T.z[k - 1], b = T.z[k + 1], c = T.z[k - w], d = T.z[k + w], m = max(a, b, c, d); if (m > -999 && !(dis && hash(i, j) < dis + .2)) { if (m - 1 >= FZ[f] - 1.5) { FC[f] = fl > .5 ? fc : out; if (m - 1 > FZ[f]) FZ[f] = m - 1; } else if (o.sil && !(X + Y & 1)) FC[f] = mixc(o.sil, INK, .5); } }
+      if (!(dis && hash(i, j) < dis) && !(gh && (i + j & 1))) {
+        c = T.c[k]; if (T.z[k + 1] - z > 9 || T.z[k - 1] - z > 9 || T.z[k - w] - z > 12 || T.z[k + w] - z > 9) c = mixc(c, out, .62);
+        if (tint) c = mixc(c, tc, tint); if (fl) c = mixc(c, fc, fl); zz = z + zo;
+        if (zz + 1.5 < DZ[f]) c = o.sil && !(i + j & 1) ? -2 - mixc(o.sil, c, .35) : -1; else if (RL !== null && zz > RL && !o.noref) reflOf(X, Y, zz, RL, c); } }
+    else if (!gh) { const a = T.z[k - 1], b = T.z[k + 1], e = T.z[k - w], d = T.z[k + w], m = max(a, b, e, d); if (m > -999 && !(dis && hash(i, j) < dis + .2)) { zz = m - 1 + zo; if (zz >= DZ[f] - 1.5) c = fl > .5 ? fc : out; else if (o.sil && !(i + j & 1)) c = -2 - mixc(o.sil, INK, .5); } }
+    if (c === -1) { if (!wld) AB[A] = 0; continue; }
+    if (c < -1) { c = -2 - c; if (wld) FC[f] = c; else AB[A] = lutG(c); continue; }
+    if (wld) { FC[f] = c; if (zz > FZ[f]) FZ[f] = zz; } else { if (zz > EZ[f]) EZ[f] = zz; if (zz < wl) { const dm = (wl - zz) / VZ; c = dm < .06 ? mixc(c, 0xf4f4e4, .6) : mixc(c, 0x22706e, min(.86, .42 + dm * .9)); } LK = 0; if (ELS.length) c = litc(c, X, Y, zz); AB[A] = o.nog ? lut(c) : WARM && LK > 0 ? lut(mixc(gradeC(c), c, min(1, LK * 1.15))) : lutG(c); }
   } }
+  if (!wld) ED.push({ a: at, w: sw, h: sh, x: wx + x0, y: wy + y0 });
 }
+const gradeC = c => (GR[c >> 16] | 0) << 16 | (GG[c >> 8 & 255] | 0) << 8 | (GB[c & 255] | 0);
+let NLIT = null;

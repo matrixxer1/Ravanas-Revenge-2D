@@ -38,7 +38,7 @@ class Room {
   seg(x0, y0, x1, y1, r = .15) { const c = { x: x0, y: y0, x1, y1, r }; this.cols.push(c); return c; }
   bake() {
     const m = this.mg, zt = this.ztop * VZ, x0 = floor((-m - this.h - m) * 16), x1 = Math.ceil((this.w + 2 * m) * 16), y0 = floor(-2 * m * 8 - zt), y1 = Math.ceil((this.w + this.h + 2 * m) * 8 + 40);
-    const T = newTarget(x1 - x0, y1 - y0, true); T.k = new Uint8Array(T.w * T.h); T.kf = 0; T.ox = x0; T.oy = y0; T.z.fill(-60); T.c.fill(0x122a34); T.s.fill(0x122a34); G = T;
+    const T = newTarget(x1 - x0, y1 - y0, true); T.k = new Uint8Array(T.w * T.h); T.kf = 0; T.ox = x0; T.oy = y0; T.z.fill(-60); T.c.fill(this.bg || 0x122a34); T.s.fill(this.bg || 0x122a34); G = T; GS = 1;
     // terrain
     for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) {
       const k = j * this.nx + i, h = this.H[k]; if (h < -2.9) continue; const mt = MAT[MATK[this.M[k]]], ax = i / 2 - m, ay = j / 2 - m, zp = h * VZ;
@@ -93,20 +93,23 @@ const segX = (a, b, c, d, p, q, r, s) => { const det = (c - a) * (s - q) - (r - 
 
 // ---- per-frame passes
 function blitRoom(R) {
-  const T = R.T, x0 = camX - T.ox, y0 = camY - T.oy;
-  for (let y = 0; y < H; y++) { const sy = y0 + y, o = y * W; if (sy < 0 || sy >= T.h) { FC.fill(0x122a34, o, o + W); FZ.fill(-60, o, o + W); continue; }
-    const a = max(0, -x0), b = min(W, T.w - x0); if (a > 0) { FC.fill(0x122a34, o, o + a); FZ.fill(-60, o, o + a); } if (b < W) { const q = max(0, b); FC.fill(0x122a34, o + q, o + W); FZ.fill(-60, o + q, o + W); }
+  const bg = R.bg || 0x122a34, T = R.T, x0 = camX - T.ox, y0 = camY - T.oy;
+  for (let y = 0; y < H; y++) { const sy = y0 + y, o = y * W; if (sy < 0 || sy >= T.h) { FC.fill(bg, o, o + W); FZ.fill(-60, o, o + W); continue; }
+    const a = max(0, -x0), b = min(W, T.w - x0); if (a > 0) { FC.fill(bg, o, o + a); FZ.fill(-60, o, o + a); } if (b < W) { const q = max(0, b); FC.fill(bg, o + q, o + W); FZ.fill(-60, o + q, o + W); }
     if (b > a) { const s = sy * T.w + x0; FC.set(T.c.subarray(s + a, s + b), o + a); FZ.set(T.z.subarray(s + a, s + b), o + a); } }
   for (const r of R.roofs) if (r.a > .02) { const t = r.T, rx = t.ox - camX, ry = t.oy - camY; for (let j = max(0, -ry); j < min(t.h, H - ry); j++) for (let i = max(0, -rx); i < min(t.w, W - rx); i++) { const k = j * t.w + i, z = t.z[k]; if (z < -999) continue; const X = i + rx, Y = j + ry, f = Y * W + X; if (z > FZ[f] && BAY[(Y & 3) << 2 | X & 3] + .5 < r.a) { FZ[f] = z; FC[f] = t.c[k]; } } }
 }
 let RB, RS, rsId = 1;
 const reflOf = (i, j, z, L, c) => { const y = j + 2 * (z - L) | 0; if (y >= 0 && y < H) { RB[y * W + i] = c; RS[y * W + i] = rsId; } };
+// Water rows take turns: half are worked out afresh, the rest slide over from the last picture.
+let PW, NW, PL_, NL_, wX = 0, wY = 0, wR = null, wPar = 0;
 function waterPass(R, t) {
-  let mx = -99; for (const l of R.lev) mx = max(mx, l); mx *= VZ; const surge = R.surge, multi = R.lev.length > 1 || surge, L0 = R.lev[0] * VZ, T = R.T, fx = R.flow[0], fy = R.flow[1], tq = t * 6 | 0, amp = surge ? surge.h * VZ : 0; mx += amp;
+  if (R.nowater) return; if (!PW || PW.length !== W * H) { PW = new Int32Array(W * H); NW = new Int32Array(W * H); PL_ = new Float32Array(W * H); NL_ = new Float32Array(W * H); wR = null; } const dcx = camX - wX, dcy = camY - wY, keep = wR === R && abs(dcx) < 40 && abs(dcy) < 40; wX = camX; wY = camY; wR = R; wPar ^= 1; { const q = PW; PW = NW; NW = q; NW.fill(-1); const v = PL_; PL_ = NL_; NL_ = v; }
+  let mx = -99; for (const l of R.lev) mx = max(mx, l); mx *= VZ; const surge = R.surge, multi = R.lev.length > 1 || surge, L0 = (R.lg === undefined ? R.lev[0] : R.lg) * VZ, T = R.T, fx = R.flow[0], fy = R.flow[1], tq = t * 6 | 0, amp = surge ? surge.h * VZ : 0; mx += amp;
   const a1 = t * 5 + fx * t * 14, b1 = t * 3.2 + fy * t * 14, a2 = -t * 4 + fx * t * 14, b2 = t * 4.4 + fy * t * 14;
-  for (let y = 0; y < H; y++) { const sy = y + camY + .5, top = (1 - y / H) * .22, ty = y + camY - T.oy;
+  for (let y = 0; y < H; y++) { const old = keep && (y + camY & 1) === wPar && y + dcy >= 0 && y + dcy < H, oy = (y + dcy) * W + dcx, sy = y + camY + .5, top = (1 - y / H) * .22, ty = y + camY - T.oy;
     for (let x = 0; x < W; x++) {
-      const i = y * W + x, zp = FZ[i]; if (zp >= mx) continue; const df = (x + camX + .5) / 16; let L = L0, X, Y, foam = 0;
+      const i = y * W + x, zp = FZ[i]; if (zp >= mx) continue; if (old && !surge && x + dcx >= 0 && x + dcx < W) { const pc = PW[oy + x]; if (pc >= 0 && RS[i] !== rsId && RS[i + 2] !== rsId && RS[i - 2] !== rsId) { const l = PL_[oy + x]; if (zp < l) { FC[i] = pc; FZ[i] = l; NW[i] = pc; NL_[i] = l; continue; } } } const df = (x + camX + .5) / 16; let L = L0, X, Y, foam = 0;
       if (multi) { let u = (sy + L0) / 8; X = (u + df) / 2; Y = (u - df) / 2; let c = R.ci(X, Y); let b = c < 0 ? 0 : R.B[c]; L = R.lev[b] * VZ; if (b) { u = (sy + L) / 8; X = (u + df) / 2; Y = (u - df) / 2; c = R.ci(X, Y); b = c < 0 ? 0 : R.B[c]; L = R.lev[b] * VZ; }
         if (surge) { const q = surge.f(X, Y); if (q > 0) { L += q * VZ; foam = q > surge.h * .6 ? 1 : 0; } } if (zp >= L) continue; }
       else if (zp >= L) continue;
@@ -122,12 +125,13 @@ function waterPass(R, t) {
       const gl = hash((xs >> 2) + (ys & 1) * 7, ys * 3 + (tq >> 1)); if (n1 > 172 && gl > .94) c = big > .5 ? 0xffd9a0 : 0xf0a878;
       if (y > 0 && y < H - 1) { const ua = FZ[i - W] - L, da = FZ[i + W] - L, uu = ua > .4 && ua < 4, dd = da > .4 && da < 11 && dm < 3; if (uu || dd) c = mixc(c, 0xfbeed8, n2 > 90 ? .85 : .5); else if (y > 1 && abs(FZ[i - 2 * W] - L - 2.2) < 1.8 && n1 > 120) c = mixc(c, 0xfbeed8, .55); else if (y > 7 && abs(FZ[i - (4 + (n2 >> 6)) * W] - L - 3) < 2.4 && w > 10 && w < 30) c = mixc(c, 0xd8e8d8, .4); }
       if (foam) c = mixc(c, 0xffffff, hash(x, y + tq) > .3 ? .85 : .4);
-      FC[i] = c; FZ[i] = L; } }
+      FC[i] = c; FZ[i] = L; NW[i] = c; NL_[i] = L; } }
 }
 function lightPass(ls) { for (const l of ls) { const r = l.r * (l.f ? 1 + Math.sin(TIME * 11 + l.x) * .02 + Math.sin(TIME * 23) * .015 : 1), R = r * PX, cx = (l.x - l.y) * 16 - camX, cy = (l.x + l.y) * 8 - l.z * VZ - camY, k0 = l.k || 1;
-  for (let y = max(0, floor(cy - R)); y < min(H, cy + R); y++) for (let x = max(0, floor(cx - R)); x < min(W, cx + R); x++) { const i = y * W + x, zp = FZ[i], u = (y + camY + .5 + zp) / 8, d = (x + camX + .5) / 16, dx = (u + d) / 2 - l.x, dy = (u - d) / 2 - l.y, dz = zp / VZ - l.z, q = Math.sqrt(dx * dx + dy * dy + dz * dz) / r; if (q >= 1) continue; const e = floor((1 - q) * 5 + BAY[(y & 3) << 2 | x & 3] * .9 + .5) / 5; if (e <= 0) continue; const c = FC[i], lc = l.c, m = e * k0; FC[i] = min(255, (c >> 16) * (1 + (lc >> 16) / 255 * m) + (lc >> 16) * m * .10) << 16 | min(255, (c >> 8 & 255) * (1 + (lc >> 8 & 255) / 255 * m) + (lc >> 8 & 255) * m * .10) << 8 | min(255, (c & 255) * (1 + (lc & 255) / 255 * m) + (lc & 255) * m * .08); } } }
+  for (let y = max(0, floor(cy - R)); y < min(H, cy + R); y++) for (let x = max(0, floor(cx - R)); x < min(W, cx + R); x++) { const i = y * W + x, zp = FZ[i], u = (y + camY + .5 + zp) / 8, d = (x + camX + .5) / 16, dx = (u + d) / 2 - l.x, dy = (u - d) / 2 - l.y, dz = zp / VZ - l.z, q = Math.sqrt(dx * dx + dy * dy + dz * dz) / r; if (q >= 1) continue; const e = floor((1 - q) * 5 + BAY[(y & 3) << 2 | x & 3] * .9 + .5) / 5; if (e <= 0) continue; const c = FC[i], lc = l.c, m = e * k0; if (WARM && m > LM[i]) LM[i] = m; FC[i] = min(255, (c >> 16) * (1 + (lc >> 16) / 255 * m) + (lc >> 16) * m * .10) << 16 | min(255, (c >> 8 & 255) * (1 + (lc >> 8 & 255) / 255 * m) + (lc >> 8 & 255) * m * .10) << 8 | min(255, (c & 255) * (1 + (lc & 255) / 255 * m) + (lc & 255) * m * .08); } } }
 // paint a pattern on the ground: fn(dx,dy) -> [colour, strength] or null
-function decal(cx, cy, z, rad, fn) { const X = (cx - cy) * 16 - camX, Y = (cx + cy) * 8 - z * VZ - camY, R = rad * PX; for (let y = max(0, floor(Y - R / 2 - 8)); y < min(H, Y + R / 2 + 8); y++) for (let x = max(0, floor(X - R)); x < min(W, X + R); x++) { const i = y * W + x, zp = FZ[i]; if (abs(zp - z * VZ) > 13) continue; const u = (y + camY + .5 + zp) / 8, d = (x + camX + .5) / 16, r = fn((u + d) / 2 - cx, (u - d) / 2 - cy, x, y); if (r) FC[i] = mixc(FC[i], r[0], r[1]); } }
-function plot(x, y, z, c, s = 1, a = 1, bias = 2) { const X = Math.round((x - y) * 16 - camX), Y = Math.round((x + y) * 8 - z * VZ - camY), zp = z * VZ; for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const u = X + i, v = Y + j; if (u < 0 || v < 0 || u >= W || v >= H) continue; const k = v * W + u; if (zp + bias >= FZ[k]) FC[k] = a < 1 ? mixc(FC[k], c, a) : c; } }
+function decal(cx, cy, z, rad, fn, tol = 13) { const X = (cx - cy) * 16 - camX, Y = (cx + cy) * 8 - z * VZ - camY, R = rad * PX; for (let y = max(0, floor(Y - R / 2 - 8)); y < min(H, Y + R / 2 + 8); y++) for (let x = max(0, floor(X - R)); x < min(W, X + R); x++) { const i = y * W + x, zp = FZ[i]; if (abs(zp - z * VZ) > tol) continue; const u = (y + camY + .5 + zp) / 8, d = (x + camX + .5) / 16, r = fn((u + d) / 2 - cx, (u - d) / 2 - cy, x, y); if (r) FC[i] = mixc(FC[i], r[0], r[1]); } }
+function plot(x, y, z, c, s = 1, a = 1, bias = 2) { const X = Math.round((x - y) * 16 - camX), Y = Math.round((x + y) * 8 - z * VZ - camY), zp = z * VZ + bias, v = (lut(c) & 0xffffff | min(255, a * 255) << 24) >>> 0; xUsed = true; for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const u = X + i, w = Y + j; if (u < 0 || w < 0 || u >= W || w >= H) continue; const k = w * W + u; if (zp >= EZ[k] && zp >= FZ[k]) XB[k] = v; } }
+const xput = (X, Y, c, a = 1) => { if (X >= 0 && Y >= 0 && X < W && Y < H) { XB[Y * W + X] = (lut(c) & 0xffffff | min(255, a * 255) << 24) >>> 0; xUsed = true; } };
 const toS = (x, y, z) => [Math.round((x - y) * 16 - camX), Math.round((x + y) * 8 - z * VZ - camY)];
 let TIME = 0;

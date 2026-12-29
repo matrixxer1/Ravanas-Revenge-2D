@@ -71,8 +71,8 @@ function heroModel(P, p, o) { // o: weapon, armour, rings, sash[], t
   cap(at(0, 0, .56), at(.01, 0, .68), .07, .065, C.skin);
   // head
   const hd = at(.02 + Math.sin(lean) * .02, 0, .82), hy = p[5], HF = V3.nrm(V3.add([F[0] * Math.cos(hy - tw * .6), F[1] * Math.cos(hy - tw * .6), F[2] * .5], S, Math.sin(hy - tw * .6))), HS = V3.nrm(V3.cross(U, HF)), h = (f, s, u) => V3.add(V3.add(V3.add(hd, HF, f), HS, s), U, u);
-  ball(...hd, .15, C.skin); ell(h(.035, 0, -.095), HF, HS, U, .125, .115, .07, C.hair); ball(...h(.15, 0, -.012), .034, C.skin); cap(h(.135, -.035, -.055), h(.135, .035, -.055), .022, .022, C.hair);
-  for (const k of [-1, 1]) { ball(...h(.136, k * .06, .025), .018, C.dark); ball(...h(.02, k * .148, -.03), .03, C.gold); }
+  ball(...hd, .15, C.skin); ell(h(.035, 0, -.095), HF, HS, U, .125, .115, .07, C.hair); ball(...h(.15, 0, -.012), .034, C.skin); if (o.talk > .12) ball(...h(.150, 0, -.070), .014 + o.talk * .03, [0x3a0a14, 0x7a1c2c]); else cap(h(.135, -.035, -.055), h(.135, .035, -.055), .022, .022, C.hair);
+  for (const k of [-1, 1]) { if (GS > 1.6) { ball(...h(.126, k * .06, .026), .031, C.white); ball(...h(.150, k * .059, .024), .017, C.dark); cap(h(.138, k * .030, .066), h(.126, k * .092, .062), .014, .012, C.hair); } else ball(...h(.136, k * .06, .025), .018, C.dark); ball(...h(.02, k * .148, -.03), .03, C.gold); }
   ell(h(-.045, 0, .05), HF, HS, U, .155, .162, .135, C.hair); ell(h(-.10, 0, -.06), HF, HS, U, .09, .12, .12, C.hair); const kb = o.brake || 0; cap(h(-.05, 0, .16), h(-.06 + kb * .08, 0, .24), .05, .045, C.gold); ball(...h(-.07 + kb * .14, 0, .30), .085, C.hair); ball(...h(-.13 + kb * .14, .03, .28), .05, C.hair);
   // arms
   const RH = J(p[6], p[7], p[8]), LH = J(p[9], p[10], p[11]), sr = at(0, .245, .53), sl = at(0, -.245, .53);

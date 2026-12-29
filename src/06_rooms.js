@@ -176,5 +176,53 @@ const GEO = {
     return R;
   },
 };
+// ===== stage sets for the story scenes =====
+function towerSmall(x, y, z) { // the chainhouse seen from the landing: 7 x 7 m, arch and chain facing west
+  const br = MAT.brick.s, st = MAT.stone.s, h = z + 5.6, a = x + 7, b = y + 7, m = x + 3.5;
+  quad([x, b, z - 1], [a, b, z - 1], [a, b, h], [x, b, h], C.brick, (X, Y, Z, v, d) => { const q = hyp((X - m) / 1.5, max(0, Z - z - 2.5) / 1.5); if (q < 1 && Z > z - .8) return pick(C.dark, v * .5, d); if (q < 1.2 && Z > z - .8) return st(X, Y + X, Z, v + .1, d); return br(X, Y, Z, v, d); }, [0, 1, 0]);
+  quad([a, y, z - 1], [a, b, z - 1], [a, b, h], [a, y, h], C.brick, br, [1, 0, 0]); box(m, y + 3.5, h, 7.6, 7.6, .32, 0, C.stone, st); for (const u of [.6, 3.5, 6.4]) for (const w of [.6, 3.5, 6.4]) if (u !== 3.5 || w !== 3.5) box(x + u, y + w, h + .3, .5, .5, 1.3, 0, C.brick, br);
+  const rf = (X, Y, Z, v, d) => pick(C.brick, v + ((floor(Z * 9) & 1) ? .1 : -.1) + (hash(floor((X - Y) * 5), floor(Z * 9)) - .5) * .25, d), t = [m, y + 3.5, h + 3.4], c = [[x - .5, y - .5, h + 1.6], [a + .5, y - .5, h + 1.6], [a + .5, b + .5, h + 1.6], [x - .5, b + .5, h + 1.6]]; for (let k = 0; k < 4; k++) tri(c[k], c[(k + 1) % 4], t, C.brick, rf); cap(t, [t[0], t[1], t[2] + .4], .12, .03, C.brass); box(m, b + .5, z + 4.6, .3, 1.6, .28, 0, C.wood, plankMf(1.57)); }
+Object.assign(GEO, {
+  LAND(F) { // the landing, the bund, the old sluice and the tower in one place
+    const R = new Room(16, 36, 7); R.ztop = 12; R.flow = [.05, .6]; R.lev = [0, -.32];
+    R.each((x, y, k) => { const Y = y - 14, e = hyp((x - 7.2) / 5.6, (Y - 13) / 8.2) + nz(x, Y) * .55; let z = -3, m = 'earth'; if (e < 1.28) z = -1.2; if (e < 1.17) z = -.3; if (e < 1.08) z = .1; if (e < 1) z = .35; if (e < .9) z = .55; if (z < .3) m = 'mud';
+      if (x > 5 && x < 9.2 && Y < 9.5 && y > 1) { const r = clamp((9.4 - Y) / 2.6, 0, 1), h = .55 + floor(r * 8 + .01) / 8 * .85; z = max(z, h); m = r >= 1 ? 'earth' : 'plankx'; if (x < 5.55 || x > 8.65) { m = 'stone'; z = r >= 1 ? 1.62 : h; if (r < 1 && r > 0) { m = 'earth'; z = h - .1; } } }
+      else if (x >= 9.2 && Y < 8.6 && y > 1 && z < .2) { const gx = (x - 9.2) % 3.4, gy = (Y + 30) % 4.6; z = gx < .5 || gy < .5 ? .22 : -.12; m = z > 0 ? 'grass' : F.after ? 'paddy' : 'clay'; if (!F.after) R.B[k] = 1; if (x > 19.5 - abs(nz(x, Y)) * 6) { z = -3; R.B[k] = 0; } }
+      if (z > -2.9) R.set(k, z, m); });
+    R.rect(3.2, -6, 10.8, 1.2, 1.4, 'stone'); // tower footing
+    R.prop(() => { towerSmall(3.5, -6.2, 1.4);
+      // jetty
+      for (const [a, b] of [[1.5, 26.2], [1.5, 28], [3, 26.2], [3, 28]]) cap([a, b, -1.4], [a, b, .75], .1, .09, C.wood, plankMf(0)); box(2.5, 27.1, .42, 2.6, 2.1, .13, 0, C.wood, plankMf(0));
+      // sluice in the south lip of the bund
+      for (const b of [17.7, 19.9]) box(8.95, b, .2, .8, .5, 2.5, 0, C.stone, MAT.stone.s); box(8.95, 18.8, 2.55, .5, 2.9, .28, 0, C.wood, plankMf(1.57)); box(9.05, 18.8, -.2, .16, 1.75, 1.75, 0, C.wood, plankMf(1.57)); cap([8.95, 18.8, 1.4], [8.95, 18.8, 3.0], .07, .07, C.bronze); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, b = (k + 1) / 8 * TAU, q = u => [8.95 + Math.cos(u) * .36, 18.8 + Math.sin(u) * .36, 3.0]; cap(q(a), q(b), .05, .05, C.bronze); cap([8.95, 18.8, 3.0], q(a), .035, .035, C.bronze); }
+      if (F.after) { canoe(3.7, 27.9, .5, 1.25, 4.3, 0, .1); canoe(3.4, 23.9, .4, 1.05, 3.9, 0, -.12); } });
+    R.rect(1.2, 26, 3.8, 28.2, .55, 'plank');
+    for (const [x, y] of [[8.95, 17.7], [8.95, 19.9]]) R.col(x, y, .4);
+    pTree(R, 2.4, 32.2, .55, 1.05, { jack: 1, seed: 3, lean: [-.7, .5], n: 30, sp: 2.9, h: 4.4 }); pTree(R, 17.4, 38, -.3, .8, { seed: 8, n: 18 }); pTree(R, 20.4, 20, -.1, .8, { seed: 5, n: 18 }); pTree(R, 13.4, -3, .2, .9, { seed: 12, n: 20 }); pTree(R, .6, 1.4, -.4, .85, { seed: 14, n: 18 });
+    pLotus(R, 1.2, 21.6, 0, 9, 3, 2); pLotus(R, 13, 27.2, 0, 8, 2, 6); pLotus(R, 11.6, 33.9, 0, 9, 3, 9); pLotus(R, -3.6, 23.8, 0, 9, 2, 8); pLotus(R, 1, 12, 0, 10, 3, 4); pLotus(R, -2, 35, 0, 9, 3, 14); pLotus(R, -1, 6, 0, 9, 3, 11);
+    for (const [a, b] of [[8.8, 23.7], [10.6, 25.2], [9.6, 31.5], [6.2, 32.6], [4.7, 30.2], [6.1, 18], [8.1, 13.7], [5.9, 10.5]]) pTuft(R, a, b, R.hAt(a, b)); pBush(R, 11, 23.8, .3, 1.1, 3); pBush(R, 5.4, 33.3, .4, 1.2, 4); pBush(R, 10.8, 27.6, .3, 1, 5); pRock(R, 9.9, 29.2, .5, .9, 3); pRock(R, 2.4, 25, .4, .7, 5); pPost(R, 8.4, 25.4, .5, .95, .07);
+    return R; },
+  TALE() { // four islands of the old man's story, floating in the dark
+    const R = new Room(14, 58, 5); R.ztop = 8; R.bg = 0x140f1e; R.nowater = true;
+    const isl = (cy, rx, ry, z, m) => R.each((x, y, k) => { const e = hyp((x - 7) / rx, (y - cy) / ry) + nz(x, y) * .5; if (e < 1) R.set(k, z - (e > .88 ? .25 : 0), m); });
+    isl(6, 6, 6, .5, 'crack'); isl(21, 5.6, 5.6, .5, 'stone'); isl(36, 6, 6, .4, 'earth'); isl(51, 6.4, 6, .5, 'pale');
+    // 1 the king's terrace
+    for (let k = 0; k < 3; k++) R.rect(4.6 + k * .5, .8, 9.4 - k * .5, 3.6 - k * .7, .75 + k * .25, 'pale'); R.prop(() => { for (const a of [3, 11]) for (const b of [2, 5.6]) { cyl(a, b, .4, 3.2, .3, .26, C.brick, MAT.brick.s, 14); box(a, b, 3.2, .8, .8, .25, 0, C.stone, MAT.stone.s); } box(7, 1.2, 1.2, 1.5, .5, 2, 0, C.gold, null); });
+    // 2 the foundry
+    R.prop(() => { box(7, 17.4, .5, 2.6, 1.6, 2.2, 0, C.brick, MAT.brick.s); quad([6.2, 18.22, .6], [7.8, 18.22, .6], [7.8, 18.22, 1.8], [6.2, 18.22, 1.8], C.glow, null, [0, 1, 0]); cap([7, 17.2, 2.7], [7, 17.2, 4.2], .4, .3, C.brick, MAT.brick.s); box(9.6, 21.2, .5, .7, .5, .6, 0, C.steel, null); });
+    // 3 a village on the water's edge
+    R.each((x, y, k) => { if (y > 38.4 && y < 46 && R.H[k] > -2.9) R.set(k, -.6, 'mud'); }); R.nowater = false; R.lev = [-99, .12]; R.lg = .12; R.each((x, y, k) => { if (y > 38.4 && y < 44 && R.H[k] > -2.9) R.B[k] = 1; });
+    R.prop(() => { const wv = MAT.weave.s; box(4.6, 33.4, .4, 2.6, 2.4, 1.5, 0, C.coir, wv); const a = [3, 31.9, 1.9], b = [6.2, 31.9, 1.9], c = [6.2, 34.9, 1.9], e = [3, 34.9, 1.9], t = [4.6, 33.4, 3.4], rf = (X, Y, Z, v, d) => pick(C.reed, v + (hash(floor((X - Y) * 9), floor(Z * 6)) - .5) * .4, d); tri(b, c, t, C.reed, rf); tri(c, e, t, C.reed, rf); quad([4.2, 34.62, .4], [5, 34.62, .4], [5, 34.62, 1.5], [4.2, 34.62, 1.5], C.dark, null, [0, 1, 0]); });
+    pTree(R, 10.4, 32.4, .4, .7, { seed: 6, n: 14 }); pTuft(R, 9, 37.6, .4, 7, C.reed, 1); pTuft(R, 3.4, 37.8, .4, 7, C.reed, 1.1);
+    // 4 three locks
+    R.prop(() => { for (const x of [3.4, 7, 10.6]) { cyl(x, 48.6, .5, .85, 1.1, 1.1, C.stone, MAT.stone.s, 18); } for (const s of [-1, 1]) cap([7 + s * .7, 48.6, .8], [7 + s * .7, 48.6, 2.9], .08, .08, C.gold); cap([6.3, 48.6, 2.9], [7.7, 48.6, 2.9], .08, .08, C.gold); quad([6.4, 48.6, .95], [7.6, 48.6, .95], [7.6, 48.6, 2.8], [6.4, 48.6, 2.8], C.white, null, [.2, .9, .3]); for (const s of [-1, 1]) cap([10.6 + s * .9, 48.6, .8], [10.6 + s * .7, 48.6, 3.1], .08, .08, C.wood); cap([9.8, 48.6, 3.1], [11.4, 48.6, 3.1], .09, .09, C.wood); ell([10.6, 48.6, 2.2], AX, AY, AZ, .5, .5, .65, C.brass); ell([10.6, 48.6, 1.65], AX, AY, AZ, .62, .62, .12, C.brass); });
+    return R; },
+  DEEP() { // the lake bed
+    const R = new Room(18, 18, 5); R.ztop = 7; R.bg = 0x0a1c26; R.nowater = true; R.each((x, y, k) => { const e = hyp(x - 9, y - 9) / 12 + nz(x, y) * .3; if (e < 1) R.set(k, floor(fbm(x * .3, y * .3) * 4) * .3, vn(x, y) > .6 ? 'stone' : 'mud'); });
+    for (let k = 0; k < 26; k++) { const a = hash(k, 2) * TAU, q = 3.5 + hash(k, 5) * 6; pTuft(R, 9 + Math.cos(a) * q, 9 + Math.sin(a) * q, R.hAt(9 + Math.cos(a) * q, 9 + Math.sin(a) * q), 8, C.leaf, 1.6 + hash(k, 8)); } pRock(R, 4, 12, .4, 1.4, 3); pRock(R, 14, 6, .4, 1.6, 6); pRock(R, 13, 13.5, .3, 1.2, 9); return R; },
+  ROCK() { // the red rock in the east
+    const R = new Room(30, 30, 5); R.ztop = 13; R.flow = [0, -.6]; R.each((x, y, k) => { const d = min(x, 30 - x, y, 30 - y) + nz(x, y) * 5; let z = d > -1 ? .3 : -.4, m = 'earth'; if (fbm(x * .4, y * .4) > .52) m = 'grass'; const e = hyp((x - 9) / 5.6, (y - 10) / 7) + nz(x * 1.6, y * 1.6) * .28; if (e < 1.25) { z = 1; m = 'grass'; } if (e < 1.1) z = 2.2; if (e < 1) { z = 8.6 + floor(nz(x, y) * 4) * .4; m = 'grass'; } if (e < .5) z = 9.4; if (x > 17.4 && x < 19.6 && y > -3) { z = .45; m = 'stone'; } if (d > -1.6) R.set(k, z, m); });
+    MAT.rockS = MAT.rockS || 1; R.rockSide = true; R.prop(() => { box(9, 9, 9.6, 3.4, 4.4, .8, 0, C.brick, MAT.brick.s); box(9, 9, 10.4, 2, 2.6, .8, 0, C.brick, MAT.brick.s); }); for (let k = 0; k < 16; k++) { const a = 1 + hash(k, 2) * 28, b = 14 + hash(k, 7) * 15; if ((a < 16.3 || a > 25) && hyp((a - 9) / 7, (b - 10) / 8.6) > 1.1) pTree(R, a, b, .3, .5 + hash(k, 4) * .2, { seed: k + 60, n: 10 }); } return R; },
+});
 // a fence panel that can swing open during play
 function pFenceLive(R, x0, y0, x1, y1, open) { const c = R.seg(x0, y0, x1, y1, .12); c.tall = true; c.off = open; return { c, open, k: open ? 1 : 0, x0, y0, x1, y1 }; }

@@ -79,7 +79,7 @@ function plTick() {
     else if (a.n === 'climb') { const k = clamp(t / a.d, 0, 1); p.x = lerp(a.a[0], a.b[0], a.up ? max(0, k * 5 - 4) : min(1, k * 5)); p.y = lerp(a.a[1], a.b[1], a.up ? max(0, k * 5 - 4) : min(1, k * 5)); p.gz = p.z = lerp(a.a[2], a.b[2], clamp(a.up ? k * 1.2 : (k - .15) * 1.18, 0, 1)); p.yaw = a.yaw; const s = Math.sin(t * .32); p.pose = pose({ R: [.34, .16, 1.35 + s * .22], L: [.34, -.16, 1.35 - s * .22], rf: [.18, .12, .3 - s * .2], lf: [.18, -.12, .3 + s * .2], S: [-.5, .5, -.7] }); if (t % 10 === 0) sfx('step'); if (k >= 1) { end(); p.gz = R.hAt(p.x, p.y); if (a.done) a.done(); } p.hist.length = 0; return; } }
   if (!p.arc) p.trail.length = 0; p.arc0 = p.arc; p.arc = false; p.z = abs(p.gz - p.z) < .02 ? p.gz : lerp(p.z, p.gz, .3);
   for (const f of foes) if (alive(f) && !f.ghosty && f.type !== 'spout') { const [a, b] = near(f, p.x, p.y), dx = p.x - a, dy = p.y - b, d = hyp(dx, dy), q = f.r * .8 + p.r; if (d < q && abs(f.gz - p.gz) < 1.2) { const k = (q - d) * .4, l = d || 1; R.move(p, dx / l * k, dy / l * k); } }
-  if (!p.act && tick % 20 === 0 && R.lev[R.B[max(0, R.ci(p.x, p.y))]] < p.gz + .3) p.safe = [p.x, p.y]; if (p.hp / maxHP() < p.ghp) p.ghp = max(p.hp / maxHP(), p.ghp - .008); else p.ghp = p.hp / maxHP();
+  stayOn(p); if (!p.act && tick % 20 === 0 && R.lev[R.B[max(0, R.ci(p.x, p.y))]] < p.gz + .3 && R.free(p.x, p.y, p.gz)) p.safe = [p.x, p.y]; if (p.hp / maxHP() < p.ghp) p.ghp = max(p.hp / maxHP(), p.ghp - .008); else p.ghp = p.hp / maxHP();
 }
 let TIMEp = 0;
 // the three supers learned in the high country

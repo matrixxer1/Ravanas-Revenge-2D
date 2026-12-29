@@ -22,10 +22,11 @@ const WN = (() => { // tileable noise for water
   const A = g(11, 12), B = g(37, 26); for (let i = 0; i < n * n; i++) a[i] = clamp((A[i] * .68 + B[i] * .32) * 255, 0, 255); return a;
 })();
 
+const SLIDE = [.35, -.35, .7, -.7, 1.05, -1.05].map(a => [Math.cos(a) * Math.cos(a), Math.cos(a) * Math.sin(a)]);
 class Room {
   constructor(w, h, mg = 6) {
     this.w = w; this.h = h; this.mg = mg; this.nx = (w + 2 * mg) * 2; this.ny = (h + 2 * mg) * 2; const n = this.nx * this.ny;
-    this.H = new Float32Array(n).fill(-3); this.M = new Uint8Array(n); this.S = new Uint8Array(n); this.B = new Uint8Array(n); this.lev = [0]; this.flow = [0, 0];
+    this.H = new Float32Array(n).fill(-3); this.M = new Uint8Array(n); this.S = new Uint8Array(n); this.B = new Uint8Array(n); this.lev = [0]; this.flow = [0, 0]; this.lip = .14;
     this.props = []; this.roofs = []; this.cols = []; this.cano = []; this.lights = []; this.dark = null; this.hot = null; this.ztop = 9;
   }
   ci(x, y) { const i = floor((x + this.mg) * 2), j = floor((y + this.mg) * 2); return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? -1 : j * this.nx + i; }
@@ -74,15 +75,27 @@ class Room {
     for (let py = 0; py < T.h; py++) for (let px = 0; px < T.w; px++) { const i = py * T.w + px, h = T.z[i] - L; if (h < 0) continue; const y = py + 2 * h | 0; if (y >= T.h) continue; const k = y * T.w + px; if (h < rz[k]) { rz[k] = h; R[k] = T.c[i]; } }
   }
   // ---- collision
-  walk(x, y, z, r, big) { // can a body of radius r stand here, coming from height z?
-    for (let k = 0; k < 9; k++) { const a = k / 8 * TAU, q = k === 8 ? 0 : r, i = this.ci(x + Math.cos(a) * q, y + Math.sin(a) * q); if (i < 0 || this.S[i]) return false; const h = this.H[i], up = big ? .7 : .42; if (h > z + up || h < z - (big ? .9 : .62)) return false; if (this.lev[this.B[i]] - h > (big ? 1.2 : .5)) return false; } return true;
+  zone(f) { this.zn = f; }
+  spotOK(x, y, z, big) { // one point of a body: ground within a step, no deep water, inside the border
+    const i = this.ci(x, y); if (i < 0 || this.S[i]) return false; const h = this.H[i]; if (h > z + (big ? .7 : .5) || h < z - (big ? .9 : .5) || this.lev[this.B[i]] - h > (big ? 1.2 : .5)) return false;
+    return big || ((!this.zn || this.zn(x, y)) && (!this.lock || this.lock(x, y)));
   }
+  walk(x, y, z, r, big) { // can a body of radius r stand here, coming from height z?
+    if (!this.spotOK(x, y, z, big)) return false;
+    for (let k = 0; k < 8; k++) { const c = Math.cos(k / 8 * TAU), s = Math.sin(k / 8 * TAU); if (!this.spotOK(x + c * r, y + s * r, z, big)) return false; if (!big && this.hAt(x + c * (r + this.lip), y + s * (r + this.lip)) < z - 1.3) return false; } return true; // and keep a little back from any real drop
+  }
+  hard(x, y, z) { const i = this.ci(x, y); if (i < 0 || this.S[i]) return true; const h = this.H[i]; return h > z + .9 || h < z - 1.3 || this.lev[this.B[i]] - h > .5 || !!(this.zn && !this.zn(x, y)) || !!(this.lock && !this.lock(x, y)); }
+  bad(x, y, z, r) { let n = this.hard(x, y, z) ? 20 : 0; for (let k = 0; k < 8; k++) { const c = Math.cos(k / 8 * TAU), s = Math.sin(k / 8 * TAU); if (this.hard(x + c * r, y + s * r, z)) n += 2; if (this.hAt(x + c * (r + this.lip), y + s * (r + this.lip)) < z - 1.3) n++; } return n; } // how far a body is over a wall, a drop, deep water or the border
+  free(x, y, z) { if (!this.walk(x, y, z, .24)) return false; for (const c of this.cols) { if (c.off || (c.z !== undefined && abs(c.z - z) > 1.2)) continue; let cx = c.x, cy = c.y; if (c.x1 !== undefined) { const ux = c.x1 - c.x, uy = c.y1 - c.y, t = clamp(((x - c.x) * ux + (y - c.y) * uy) / (ux * ux + uy * uy || 1), 0, 1); cx += ux * t; cy += uy * t; } if (hyp(x - cx, y - cy) < c.r + .27) return false; } return true; }
   move(e, dx, dy) { // slide along whatever blocks
-    const n = max(1, Math.ceil(hyp(dx, dy) / .12)); dx /= n; dy /= n; let hit = false;
+    const n = max(1, Math.ceil(hyp(dx, dy) / .12)); dx /= n; dy /= n; let hit = false; const r = e.r * .8;
     for (let s = 0; s < n; s++) {
-      const z = e.gz; let r = e.r * .8; if (!this.walk(e.x, e.y, z, r, e.big)) { // pressed over an edge: ease back, and move with a thinner body
-        r = .04; let ax = 0, ay = 0; for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, c = Math.cos(a), q = Math.sin(a), i = this.ci(e.x + c * e.r * .8, e.y + q * e.r * .8), h = i < 0 ? 99 : this.H[i]; if (i < 0 || this.S[i] || h > z + .42 || h < z - .62 || this.lev[this.B[i]] - h > .5) { ax -= c; ay -= q; } } const l = hyp(ax, ay); if (l > .1 && this.walk(e.x + ax / l * .03, e.y + ay / l * .03, z, .01, e.big)) { e.x += ax / l * .03; e.y += ay / l * .03; } }
-      if (this.walk(e.x + dx, e.y + dy, z, r, e.big)) { e.x += dx; e.y += dy; } else if (this.walk(e.x + dx, e.y, z, r, e.big)) { e.x += dx; hit = true; } else if (this.walk(e.x, e.y + dy, z, r, e.big)) { e.y += dy; hit = true; } else hit = true;
+      const z = e.gz; let ok = (x, y) => this.walk(x, y, z, r, e.big);
+      if (!ok(e.x, e.y)) { // pressed over an edge: ease back in, and never let a step lead further out
+        if (e.big) { const f = this.zn; ok = (x, y) => this.walk(x, y, z, .04, true); let ax = 0, ay = 0; for (let k = 0; k < 8; k++) { const c = Math.cos(k / 8 * TAU), q = Math.sin(k / 8 * TAU); if (!this.spotOK(e.x + c * r, e.y + q * r, z, true)) { ax -= c; ay -= q; } } const l = hyp(ax, ay); if (l > .1 && ok(e.x + ax / l * .03, e.y + ay / l * .03)) { e.x += ax / l * .03; e.y += ay / l * .03; } }
+        else { let ax = 0, ay = 0, b = this.bad(e.x, e.y, z, r); for (let k = 0; k < 8; k++) { const c = Math.cos(k / 8 * TAU), q = Math.sin(k / 8 * TAU); if (!this.spotOK(e.x + c * r, e.y + q * r, z) || this.hAt(e.x + c * (r + this.lip), e.y + q * (r + this.lip)) < z - 1.3) { ax -= c; ay -= q; } } const l = hyp(ax, ay), t = l > .1 ? this.bad(e.x + ax / l * .035, e.y + ay / l * .035, z, r) : 99; if (t <= b) { e.x += ax / l * .035; e.y += ay / l * .035; b = t; } ok = (x, y) => this.bad(x, y, z, r) <= b && this.spotOK(x, y, z); }
+      }
+      if (ok(e.x + dx, e.y + dy)) { e.x += dx; e.y += dy; } else { hit = true; let done = 0; if (!e.big) for (const [c, q] of SLIDE) { const X = dx * c - dy * q, Y = dx * q + dy * c; if (ok(e.x + X, e.y + Y)) { e.x += X; e.y += Y; done = 1; break; } } if (!done) { if (dx && ok(e.x + dx, e.y)) e.x += dx; else if (dy && ok(e.x, e.y + dy)) e.y += dy; } }
       e.gz = this.hAt(e.x, e.y); if (this.push(e)) hit = true;
     } return hit;
   }

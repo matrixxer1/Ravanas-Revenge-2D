@@ -64,7 +64,7 @@ function heroModel(P, p, o) { // o: weapon, armour, rings, sash[], t
   // red sash at the waist
   skin2(ring(P, V3.add(pv, U, .02), F0, S0, .19, .225, n), ring(P, V3.add(pv, U, .17), F, S, .165, .20, n), C.red); ball(...at(.10, .19, .08), .07, C.red);
   // torso
-  const body = o.arm === 'reed' ? C.coir : C.skin, tm = o.arm === 'reed' ? CANE : null;
+  const body = o.arm === 'reed' ? C.coir : o.arm === 'mirror' ? C.glass : o.arm === 'mantle' ? C.iron : C.skin, tm = o.arm === 'reed' ? CANE : o.arm === 'mirror' ? SCALE : o.arm === 'mantle' ? (a, b, c, l) => pick(C.iron, l + (floor(c * 5) & 1 ? .1 : -.06), 0) : null;
   ell(at(0, 0, .27), F, S, U, .13, .175, .17, body, tm); ell(at(.01, 0, .45), F, S, U, .15, .235, .16, body, tm);
   if (!tm) cap(at(.14, -.17, .56), at(.13, .15, .20), .026, .026, C.dark); else cap(at(.12, -.18, .20), at(.12, .18, .20), .025, .025, C.dark); if (!tm) cap(at(-.14, -.17, .56), at(-.13, .15, .20), .026, .026, C.dark);
   for (let r = 0; r < (o.rings || 0); r++) { const c = at(.165, 0, .47 - r * .10), rm = [C.verd, C.gold, C.dark][r]; for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; ball(...V3.add(V3.add(c, S, Math.cos(a) * .045), U, Math.sin(a) * .045), .02, rm); } if (o.glow) ball(...c, .03, [0x2fd0c4, 0x8ff0e0, 0xffffff]); }
@@ -80,11 +80,15 @@ function heroModel(P, p, o) { // o: weapon, armour, rings, sash[], t
   cap(sr, er, .082, .066, C.skin); cap(er, rh, .064, .05, C.skin); cap(V3.lerp(er, rh, .62), V3.lerp(er, rh, .86), .064, .060, C.brass); ball(...rh, .062, C.skin);
   cap(sl, el, .082, .066, C.skin); cap(el, lh, .064, .05, C.skin); cap(V3.lerp(el, lh, .5), V3.lerp(el, lh, .88), .074, .066, C.brass); ball(...lh, .062, C.skin);
   ell(at(0, -.27, .55), S, F, U, .13, .125, .115, C.brass, (a, b, c, l) => pick(C.brass, l + (c < -.1 && c > -.45 ? -.26 : 0), 0)); ball(...V3.lerp(sl, el, .42), .088, C.brass);
+  if (o.arm === 'mirror') { for (const s of [-1, 1]) for (let k = 0; k < 3; k++) ell(at(.01, s * (.22 + k * .035), .60 - k * .07), S, F, U, .07, .10, .05, C.gold); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; ell(V3.add(V3.add(V3.add(pv, F0, Math.cos(a) * .20), S0, Math.sin(a) * .235), U, -.03), F0, S0, U, .06, .06, .09, C.glass); } }
+  if (o.arm === 'mantle') { const sw = Math.sin(TIME * 2.2) * .02; for (let t = 0; t < 3; t++) { const u0 = .62 - t * .22, u1 = .34 - t * .25, r0 = .20 + t * .06, r1 = .29 + t * .075, A = [], E = []; for (let k = 0; k <= 7; k++) { const a = Math.PI * (.42 + k / 7 * 1.16); A.push(at(Math.cos(a) * r0 - .01 - t * .03, Math.sin(a) * r0 * 1.15, u0)); E.push(at(Math.cos(a) * r1 - .02 - t * .05 + sw * (t + 1), Math.sin(a) * r1 * 1.1, u1 + (k & 1 ? .03 : -.02))); } for (let k = 0; k < 7; k++) quad(A[k], A[k + 1], E[k + 1], E[k], C.iron, (u, v, w, l) => pick(C.iron, l + (k & 1 ? .12 : -.05) + t * .03, 0)); } ell(at(-.03, 0, .62), F, S, U, .15, .20, .07, C.iron); }
   // blade
   const Sd = D(p[18], p[19], p[20]), up = V3.nrm(V3.cross(Sd, V3.nrm(V3.cross(Sd, U)))); const B = (t, k = 0) => V3.add(V3.add(rh, Sd, t), up, k); o.tip = B(.98, -.1); o.base = B(.22);
   if (!o.hide) {
     cap(B(-.12), B(.07), .034, .034, C.dark); ball(...B(-.13), .045, C.gold); cap(V3.add(B(.09), S, .06), V3.add(B(.09), S, -.06), .036, .036, C.gold);
     if (o.wep === 'hook') { cap(B(.1), B(.74), .036, .034, C.steel); for (let k = 0; k < 6; k++) { const a = k / 6 * 3.9, b = (k + 1) / 6 * 3.9, q = z => B(.74 + Math.sin(z) * .17, .17 - Math.cos(z) * .17); cap(q(a), q(b), .042 - k * .004, .038 - k * .004, C.steel); } }
+    else if (o.wep === 'leaf') { for (let k = 0; k < 8; k++) { const a = k / 8, b = (k + 1) / 8, w = t => .016 + Math.sin(min(1, t * 1.15) * Math.PI) * .042; cap(B(.12 + a * .86), B(.12 + b * .86), w(a), w(b), k > 5 ? C.sand : C.gold); } cap(B(.16, .012), B(.80, .012), .012, .008, C.white); }
+    else if (o.wep === 'cleaver') { quad(B(.10, .05), B(.82, .07), B(.92, -.17), B(.10, -.10), C.iron, (u, v, w, l) => pick(C.iron, l + (u > .5 ? .16 : 0), 0)); cap(B(.10, -.10), B(.92, -.17), .020, .020, C.steel); cap(B(.10, .05), B(.82, .07), .026, .024, C.dark); ball(...B(.72, 0), .03, C.ember); }
     else for (let k = 0; k < 7; k++) { const a = k / 7, b = (k + 1) / 7, cv = t => -.17 * t * t + .05 * t; cap(B(.12 + a * .82, cv(a)), B(.12 + b * .82, cv(b)), .040 * (1 - a * .55), .040 * (1 - b * .6), C.steel); }
   }
   if (o.cup) { ball(...V3.add(lh, U, .06), .055, C.brick); }
@@ -97,6 +101,7 @@ function sashStep(e, hip) { const s = e.sash || (e.sash = [...Array(6)].map((_, 
 
 // ---- creatures. a = animation numbers supplied by the AI
 const WICK = (r, z) => (a, b, c, l) => { const k = floor(c * z), j = floor(Math.atan2(b, a) * r); return pick(C.wick, l + ((k + j) & 1 ? .2 : -.2) + (k % 3 ? 0 : .08), 0); };
+const SCALE = (a, b, c, l) => { const r = floor(c * 5 + 9), u = floor(b * 5 + (r & 1) * .5 + 9); return pick(C.glass, l + ((r + u) & 1 ? .10 : -.12) - .04, 0); };
 const reedLeg = (hip, ft, up, R = 1) => { const [k, f] = ik(hip, ft, .34 * R, .42 * R, up); cap(hip, k, .042, .036, C.reed); cap(k, f, .036, .014, C.reed); ball(...k, .048, C.coir); };
 const MOD = {
   crawler(P, a) { const h = .32 + a.hop + (a.crouch || 0) * -.14, tl = a.tilt || 0, U = P.d(Math.sin(tl), 0, Math.cos(tl)), F = P.d(Math.cos(tl), 0, -Math.sin(tl)), S = P.d(0, 1, 0), c = P(0, 0, h), at = u => V3.add(c, U, u); const R = [[0, .36], [.05, .38], [.2, .34], [.38, .25], [.54, .15], [.62, .12]]; let q = null; const n = 14;

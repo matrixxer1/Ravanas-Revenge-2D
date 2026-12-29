@@ -46,9 +46,9 @@ class Room {
       for (let py = max(0, sy0 - 1); py <= min(T.h - 1, sy0 + 9); py++) for (let px = max(0, sx0 - 1); px <= min(T.w - 1, sx0 + 17); px++) {
         const u = (py + y0 + .5 + zp) / 8, d = (px + x0 + .5) / 16, X = (u + d) / 2, Y = (u - d) / 2; if (floor((X + m) * 2) !== i || floor((Y + m) * 2) !== j) continue; const q = py * T.w + px; if (zp <= T.z[q]) continue; this.pp(T, q, zp, mt.t, X, Y, h, 0, .866, .5, px, py);
       }
-      const he = i + 1 < this.nx ? this.H[k + 1] : -3, hs = j + 1 < this.ny ? this.H[k + this.nx] : -3;
-      if (he < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, X = ax + .5, Y = X - d; if (floor((Y + m) * 2) !== j) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= he * VZ) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, .7071, -.3536, .6124, px, py); } }
-      if (hs < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, Y = ay + .5, X = Y + d; if (floor((X + m) * 2) !== i) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= hs * VZ) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, -.7071, -.3536, .6124, px, py); } }
+      const tn = this.thin && this.thin[k] ? zp - 6 : -1e9, he = i + 1 < this.nx ? this.H[k + 1] : -3, hs = j + 1 < this.ny ? this.H[k + this.nx] : -3;
+      if (he < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, X = ax + .5, Y = X - d; if (floor((Y + m) * 2) !== j) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= he * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, .7071, -.3536, .6124, px, py); } }
+      if (hs < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, Y = ay + .5, X = Y + d; if (floor((X + m) * 2) !== i) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= hs * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, -.7071, -.3536, .6124, px, py); } }
     }
     for (const f of this.props) { T.kf = 0; f(this); } T.kf = 0;
     this.shade(T); this.T = T; T.s = null; T.k = null;
@@ -70,7 +70,7 @@ class Room {
       if (ao && ao / 4 + BAY[(py & 3) << 2 | px & 3] * .5 > .3) T.c[i] = mulc(T.c[i], .8);
     }
     // still-water mirror image of the scenery
-    const R = this.R = new Int32Array(wh).fill(-1), rz = new Float32Array(wh).fill(999), L = this.lev[0] * VZ;
+    const R = this.R = new Int32Array(wh).fill(-1), rz = new Float32Array(wh).fill(999), L = (this.lg === undefined ? this.lev[0] : this.lg) * VZ;
     for (let py = 0; py < T.h; py++) for (let px = 0; px < T.w; px++) { const i = py * T.w + px, h = T.z[i] - L; if (h < 0) continue; const y = py + 2 * h | 0; if (y >= T.h) continue; const k = y * T.w + px; if (h < rz[k]) { rz[k] = h; R[k] = T.c[i]; } }
   }
   // ---- collision
@@ -102,18 +102,18 @@ function blitRoom(R) {
 let RB, RS, rsId = 1;
 const reflOf = (i, j, z, L, c) => { const y = j + 2 * (z - L) | 0; if (y >= 0 && y < H) { RB[y * W + i] = c; RS[y * W + i] = rsId; } };
 // Water rows take turns: half are worked out afresh, the rest slide over from the last picture.
-let PW, NW, PL_, NL_, wX = 0, wY = 0, wR = null, wPar = 0;
+let DM = null, DMU = 0, TELLON = 0, PW, NW, PL_, NL_, wX = 0, wY = 0, wR = null, wPar = 0;
 function waterPass(R, t) {
   if (R.nowater) return; if (!PW || PW.length !== W * H) { PW = new Int32Array(W * H); NW = new Int32Array(W * H); PL_ = new Float32Array(W * H); NL_ = new Float32Array(W * H); wR = null; } const dcx = camX - wX, dcy = camY - wY, keep = wR === R && abs(dcx) < 40 && abs(dcy) < 40; wX = camX; wY = camY; wR = R; wPar ^= 1; { const q = PW; PW = NW; NW = q; NW.fill(-1); const v = PL_; PL_ = NL_; NL_ = v; }
   let mx = -99; for (const l of R.lev) mx = max(mx, l); mx *= VZ; const surge = R.surge, multi = R.lev.length > 1 || surge, L0 = (R.lg === undefined ? R.lev[0] : R.lg) * VZ, T = R.T, fx = R.flow[0], fy = R.flow[1], tq = t * 6 | 0, amp = surge ? surge.h * VZ : 0; mx += amp;
   const a1 = t * 5 + fx * t * 14, b1 = t * 3.2 + fy * t * 14, a2 = -t * 4 + fx * t * 14, b2 = t * 4.4 + fy * t * 14;
   for (let y = 0; y < H; y++) { const old = keep && (y + camY & 1) === wPar && y + dcy >= 0 && y + dcy < H, oy = (y + dcy) * W + dcx, sy = y + camY + .5, top = (1 - y / H) * .22, ty = y + camY - T.oy;
     for (let x = 0; x < W; x++) {
-      const i = y * W + x, zp = FZ[i]; if (zp >= mx) continue; if (old && !surge && x + dcx >= 0 && x + dcx < W) { const pc = PW[oy + x]; if (pc >= 0 && RS[i] !== rsId && RS[i + 2] !== rsId && RS[i - 2] !== rsId) { const l = PL_[oy + x]; if (zp < l) { FC[i] = pc; FZ[i] = l; NW[i] = pc; NL_[i] = l; continue; } } } const df = (x + camX + .5) / 16; let L = L0, X, Y, foam = 0;
+      const i = y * W + x, zp = FZ[i]; if (zp >= mx || (R.sky && zp < (R.wmin === undefined ? -50 : R.wmin))) continue; if (old && !surge && !(DMU && DM[i]) && x + dcx >= 0 && x + dcx < W) { const pc = PW[oy + x]; if (pc >= 0 && RS[i] !== rsId && RS[i + 2] !== rsId && RS[i - 2] !== rsId) { const l = PL_[oy + x]; if (zp < l) { FC[i] = pc; FZ[i] = l; NW[i] = pc; NL_[i] = l; continue; } } } const df = (x + camX + .5) / 16; let L = L0, X, Y, foam = 0, sg = 0;
       if (multi) { let u = (sy + L0) / 8; X = (u + df) / 2; Y = (u - df) / 2; let c = R.ci(X, Y); let b = c < 0 ? 0 : R.B[c]; L = R.lev[b] * VZ; if (b) { u = (sy + L) / 8; X = (u + df) / 2; Y = (u - df) / 2; c = R.ci(X, Y); b = c < 0 ? 0 : R.B[c]; L = R.lev[b] * VZ; }
-        if (surge) { const q = surge.f(X, Y); if (q > 0) { L += q * VZ; foam = q > surge.h * .6 ? 1 : 0; } } if (zp >= L) continue; }
+        if (surge) { const q = surge.f(X, Y); if (q > 0) { sg = 1; L += q * VZ; foam = q > surge.h * .6 ? 1 : 0; } } if (zp >= L) continue; }
       else if (zp >= L) continue;
-      const u = (sy + L) / 8; X = (u + df) / 2; Y = (u - df) / 2; const dm = (L - zp) / VZ;
+      const u = (sy + L) / 8; X = (u + df) / 2; Y = (u - df) / 2; if (!sg && R.dryF && R.dryF(X, Y)) continue; const dm = (L - zp) / VZ;
       const n1 = WN[((Y * 9 + b1) & 127) << 7 | (X * 9 + a1) & 127], n2 = WN[((Y * 7 + b2 + 40) & 127) << 7 | (X * 7 + a2) & 127], w = n1 - n2;
       const xs = x + camX, ys = y + camY; const jt = BAY[(ys & 3) << 2 | xs & 3] * 1.3; let c, big = WN[((Y * 2 + t + jt) & 127) << 7 | (X * 2 + t - jt) & 127] / 255;
       if (dm < .5) c = mixc(FC[i], 0x22706e, min(.7, .34 + dm * .8)); else { const v = clamp(.13 + big * .40 - min(dm, 3) * .035 + (w > 46 ? .07 : 0), 0, .5); c = pick(C.water, v, BAY[(ys & 3) << 2 | xs & 3] * .55); if (dm < 1.3) c = mixc(FC[i], c, .5 + dm * .35); }
@@ -125,12 +125,12 @@ function waterPass(R, t) {
       const gl = hash((xs >> 2) + (ys & 1) * 7, ys * 3 + (tq >> 1)); if (n1 > 172 && gl > .94) c = big > .5 ? 0xffd9a0 : 0xf0a878;
       if (y > 0 && y < H - 1) { const ua = FZ[i - W] - L, da = FZ[i + W] - L, uu = ua > .4 && ua < 4, dd = da > .4 && da < 11 && dm < 3; if (uu || dd) c = mixc(c, 0xfbeed8, n2 > 90 ? .85 : .5); else if (y > 1 && abs(FZ[i - 2 * W] - L - 2.2) < 1.8 && n1 > 120) c = mixc(c, 0xfbeed8, .55); else if (y > 7 && abs(FZ[i - (4 + (n2 >> 6)) * W] - L - 3) < 2.4 && w > 10 && w < 30) c = mixc(c, 0xd8e8d8, .4); }
       if (foam) c = mixc(c, 0xffffff, hash(x, y + tq) > .3 ? .85 : .4);
-      FC[i] = c; FZ[i] = L; NW[i] = c; NL_[i] = L; } }
+      if (DMU && DM[i]) c = mixc(c, FC[i], .45 + DM[i] / 255 * .45); FC[i] = c; FZ[i] = L; NW[i] = c; NL_[i] = L; } if (0) break; } if (DMU) { DM.fill(0); DMU = 0; }
 }
 function lightPass(ls) { for (const l of ls) { const r = l.r * (l.f ? 1 + Math.sin(TIME * 11 + l.x) * .02 + Math.sin(TIME * 23) * .015 : 1), R = r * PX, cx = (l.x - l.y) * 16 - camX, cy = (l.x + l.y) * 8 - l.z * VZ - camY, k0 = l.k || 1;
   for (let y = max(0, floor(cy - R)); y < min(H, cy + R); y++) for (let x = max(0, floor(cx - R)); x < min(W, cx + R); x++) { const i = y * W + x, zp = FZ[i], u = (y + camY + .5 + zp) / 8, d = (x + camX + .5) / 16, dx = (u + d) / 2 - l.x, dy = (u - d) / 2 - l.y, dz = zp / VZ - l.z, q = Math.sqrt(dx * dx + dy * dy + dz * dz) / r; if (q >= 1) continue; const e = floor((1 - q) * 5 + BAY[(y & 3) << 2 | x & 3] * .9 + .5) / 5; if (e <= 0) continue; const c = FC[i], lc = l.c, m = e * k0; if (WARM && m > LM[i]) LM[i] = m; FC[i] = min(255, (c >> 16) * (1 + (lc >> 16) / 255 * m) + (lc >> 16) * m * .10) << 16 | min(255, (c >> 8 & 255) * (1 + (lc >> 8 & 255) / 255 * m) + (lc >> 8 & 255) * m * .10) << 8 | min(255, (c & 255) * (1 + (lc & 255) / 255 * m) + (lc & 255) * m * .08); } } }
 // paint a pattern on the ground: fn(dx,dy) -> [colour, strength] or null
-function decal(cx, cy, z, rad, fn, tol = 13) { const X = (cx - cy) * 16 - camX, Y = (cx + cy) * 8 - z * VZ - camY, R = rad * PX; for (let y = max(0, floor(Y - R / 2 - 8)); y < min(H, Y + R / 2 + 8); y++) for (let x = max(0, floor(X - R)); x < min(W, X + R); x++) { const i = y * W + x, zp = FZ[i]; if (abs(zp - z * VZ) > tol) continue; const u = (y + camY + .5 + zp) / 8, d = (x + camX + .5) / 16, r = fn((u + d) / 2 - cx, (u - d) / 2 - cy, x, y); if (r) FC[i] = mixc(FC[i], r[0], r[1]); } }
+function decal(cx, cy, z, rad, fn, tol = 13) { const X = (cx - cy) * 16 - camX, Y = (cx + cy) * 8 - z * VZ - camY, R = rad * PX; for (let y = max(0, floor(Y - R / 2 - 8)); y < min(H, Y + R / 2 + 8); y++) for (let x = max(0, floor(X - R)); x < min(W, X + R); x++) { const i = y * W + x, zp = FZ[i]; if (abs(zp - z * VZ) > tol) continue; const u = (y + camY + .5 + zp) / 8, d = (x + camX + .5) / 16, r = fn((u + d) / 2 - cx, (u - d) / 2 - cy, x, y); if (r) { FC[i] = mixc(FC[i], r[0], r[1]); if (WARM) LM[i] = 1; if (TELLON) { DM[i] = r[1] * 255; DMU = 1; } } } }
 function plot(x, y, z, c, s = 1, a = 1, bias = 2) { const X = Math.round((x - y) * 16 - camX), Y = Math.round((x + y) * 8 - z * VZ - camY), zp = z * VZ + bias, v = (lut(c) & 0xffffff | min(255, a * 255) << 24) >>> 0; xUsed = true; for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const u = X + i, w = Y + j; if (u < 0 || w < 0 || u >= W || w >= H) continue; const k = w * W + u; if (zp >= EZ[k] && zp >= FZ[k]) XB[k] = v; } }
 const xput = (X, Y, c, a = 1) => { if (X >= 0 && Y >= 0 && X < W && Y < H) { XB[Y * W + X] = (lut(c) & 0xffffff | min(255, a * 255) << 24) >>> 0; xUsed = true; } };
 const toS = (x, y, z) => [Math.round((x - y) * 16 - camX), Math.round((x + y) * 8 - z * VZ - camY)];

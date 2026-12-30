@@ -17,5 +17,5 @@ async def f(pg,shot,errs):
       for(const t of [1,2,3]){MENU.length=0;parts=[];start(NEW());RUN();SET();say_('new game again '+t);}
       return o}""")
     for l in out: print('  ',l)
-for g in ('Ravanas_Revenge_2D.html',):
+for g in ('v6.html','Ravanas_Revenge_2D.html'):
     print(g); os.environ['GAME']=g; asyncio.run(session(f))

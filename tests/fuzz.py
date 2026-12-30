@@ -8,12 +8,12 @@ JS="""([r,x,y,F,n,seed])=>{MENU.length=0;cine=null;load=null;S=NEW();S.F={...F};
  rescue=(q)=>{res++;bad.push(['rescue',+pl.x.toFixed(2),+pl.y.toFixed(2),pl.act?pl.act.n:'']);rs(q);};
  for(let i=0;i<n;i++){ if(i%Math.floor(14+rn()*50)===0){const a=rn()*TAU;dir=[Math.cos(a),Math.sin(a)];} inp.ax=dir;const u=rn();if(u<.03)inp.q.dodge=1;else if(u<.05)inp.q.atk=1;else if(u<.056)inp.q.heavy=1;else if(u<.0565)begins('hurt',{yaw:rn()*TAU,d:20,v:.12}); if(rn()<.004){const a=rn()*TAU;for(let k=0;k<10;k++)R.move(pl,Math.cos(a)*.25,Math.sin(a)*.25);} 
   if(mode!=='play'){if(mode==='cine'){endCine();}while(MENU.length)closeMenu();if(mode!=='play'&&mode!=='load')mode='play';load=null;}
-  pl.hp=maxHP();pl.st=100;step();if(boss&&!boss.dead)bossOn++;if(room!==r){bad.push(['room',room]);break;} const h=R.hAt(pl.x,pl.y);if(h<-2.5||(R.zn&&!R.zn(pl.x,pl.y)))bad.push(['off',+pl.x.toFixed(2),+pl.y.toFixed(2),pl.act?pl.act.n:'']);if(R.lock&&!R.lock(pl.x,pl.y))bad.push(['lock',+pl.x.toFixed(2),+pl.y.toFixed(2),pl.act?pl.act.n:'']);
+  pl.hp=maxHP();pl.st=100;step();if(boss&&!boss.dead)bossOn++;if(room!==r){bad.push(['room',room]);break;} const h=R.hAt(pl.x,pl.y);if(!airborne(pl)&&(h<-2.5||(R.zn&&!R.zn(pl.x,pl.y))))bad.push(['off',+pl.x.toFixed(2),+pl.y.toFixed(2),pl.act?pl.act.n:'']);if(R.lock&&!R.lock(pl.x,pl.y))bad.push(['lock',+pl.x.toFixed(2),+pl.y.toFixed(2),pl.act?pl.act.n:'']);
  }
  travel=T0;rescue=rs;inp.ax=[0,0];boss=null;R.lock=null;foes=[];const t=TRAP(r,[[pl.x,pl.y]]);const reach=portals.filter(p=>[...t.N.values()].some(n=>hyp(n.x-p.x,n.y-p.y)<p.r-.1)).length;
  return {end:[+pl.x.toFixed(2),+pl.y.toFixed(2)],cells:t.N.size,por:reach+'/'+portals.length,trav:trav.length,offPortal:trav.filter(a=>!a[1]),bossOn,rescued:res,bad:bad.slice(0,6),nbad:bad.length}}"""
 async def f(pg,shot,errs):
-    await pg.evaluate("TEST.hold=1"); await pg.evaluate(open(HERE/'traps.js',encoding='utf-8').read())
+    await pg.evaluate("TEST.hold=1"); await pg.evaluate(open(HERE/'traps.js').read())
     rooms=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1]!='-' else list(L); n=int(sys.argv[2]) if len(sys.argv)>2 else 6000
     for r in rooms:
         x,y=L[r]

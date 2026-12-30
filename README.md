@@ -1,6 +1,6 @@
 # Ravana's Revenge, 2D
 
-A 2D pixel-art action game with an isometric view, set in a mythic Sri Lankan reservoir, a sun-baked rock archive and a court of falling rain. Sahan, a ferryman, follows his sister Nila's trail through 15 places in 3 regions, past 18 kinds of creature and 4 bosses.
+A 2D pixel-art action game with an isometric view, set in a mythic Sri Lankan reservoir, a sun-baked rock archive and a court of falling rain. Sahan, a ferryman, follows his sister Nila's trail through 15 places in 3 regions, past 19 kinds of creature and 4 bosses.
 
 This is the pixel version. The 3D game is a separate project.
 
@@ -12,7 +12,7 @@ Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Everything is inside that one 
 | --- | --- | --- |
 | Move | W A S D | Left stick |
 | Strike / heavy | J / K (hold), or mouse buttons | R1 / R2 |
-| Dodge | Space | Circle |
+| Dodge, or leap when you run at a gap | Space | Circle |
 | Parry | L, or Shift | L1 |
 | Super | Q | L2 |
 | Drink | R | Square |
@@ -28,25 +28,32 @@ Hints, talk and items found all appear in one small box in the top right corner.
 
 Walk over Shells to pick them up. When a creature's guard breaks, stand close and strike to finish it. Each boss has its own finish.
 
-Story lines wait for you: press E, click, or press Cross to go on. The first press shows the whole line, the next one moves on. Under Pause, Options you can set Dialogue to move by itself, and Text speed to Slow, Normal or Instant.
+Story lines wait for you: press E, click, or press Cross to go on. The first press shows the whole line, the next one moves on. Under Pause, Options you can set Dialogue to move by itself. Text speed (Slow, Normal or Instant) shows up once you do.
 
 At an oil lamp your ferryman stands in the middle with his eight slots around him: weapon, armour, super, upgrade, two charms, travel and leave. Choose a slot and everything that fits it opens in a grid beside him, which scrolls when it gets long. Move the cursor to try something on, press E to equip it.
 
-Gear gets stronger and looks stronger from region to region. Region 1 is plain straw, cloth and iron. Region 2 is red lacquer and gold.
+Gear gets stronger and looks stronger from region to region. Region 1 is plain straw, cloth and iron. Region 2 is red lacquer and gold. Region 3 glows and moves: lightning, signs, fire, rain and a turning halo.
+
+Chests are sealed. A chest opens once every wave of the group guarding it is beaten.
+
+Region 3 has gaps to leap. Some stones come and go with the bell, some fall soon after you land, and some crossings are swept by swinging bells. A fall costs a little health and puts you back on the last ledge, and it never kills you.
+
+Many worshippers in Region 3 are held by red threads. Beat every wave around them and they take off their blindfolds and run.
 
 Press M for a map of the place you are in. It fills in as you walk.
 
 ## Hidden minibosses
 
-Each region hides one, in its own small arena under a mist. The people nearby and the marks on the ground tell you where. Each mist clears in its own way: break the wall in Region 1, turn sunlight on it in Region 2, ring all four bells at once in Region 3. You can skip them all, but each one drops the item that makes that region's boss easier.
+Regions 1 and 2 hide one each and Region 3 hides two, each in its own small arena under a mist. The people nearby and the marks on the ground tell you where. Each mist clears in its own way: break the wall in Region 1, turn sunlight on it in Region 2, and in Region 3 cut four red threads in the right order, or ring all four bells at once. You can skip them all. The Thread Weaver drops a weapon; each of the others drops the item that makes that region's boss easier.
 
 | Region | Miniboss | Drops | Use it when |
 | --- | --- | --- | --- |
 | 1 | Chain Tender | Still Water | the Gate Ox draws in the water |
 | 2 | Screen Captain | True Image | the Gilt Kite has copies out |
+| 3 | Thread Weaver | Weaver's Needle | any time: it is a weapon |
 | 3 | Ash Smith | Last Silence | the Bell Mother is in the middle of her song |
 
-Used at that moment, the item stuns the boss. All three also work on the king, each in its matching phase.
+Used at that moment, the three items stun the boss. All three also work on the king, each in its matching phase.
 
 Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, "I'm stuck".
 
@@ -61,6 +68,10 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/09f_life.js`, `src/09g_big1.js` | Villagers, their work, animals, and what is hidden in Region 1 |
 | `src/06f_palace.js`, `src/06g_big2.js` | Palace buildings and props, and Region 2 laid out with them |
 | `src/09i_court.js`, `src/09j_big2.js` | Palace people, the mixed animals, and what is hidden in Region 2 |
+| `src/06h_big3.js`, `src/09l_big3.js` | Region 3 laid out, and what is hidden in it |
+| `src/09k_faith.js`, `src/09m_dread.js` | The bell worshippers, their threads and animals, and the eyes in the dark |
+| `src/08h_leap.js` | Leaping, timed stones, falling planks, swinging bells and the thread lock |
+| `src/10c_weave.js` | The masked dancer and the Thread Weaver |
 | `src/08g_sun.js` | Mist, sunbeams and mirrors, floating stones, reflections with a will of their own |
 | `src/10b_gear.js` | The lamp screen |
 | `src/08d_finds.js` | Charms, new gear and the map |
@@ -68,7 +79,7 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/08e_waves.js` | Waves, how each creature arrives, and Shells on the ground |
 | `src/08f_rip.js` | The finishing moves |
 | `src/09h_tutor.js` | The parry and dodge lesson |
-| `voice/` | 221 recorded lines and grunts, with their timings |
+| `voice/` | 256 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette and pixel fonts |
 | `build.py` | Joins all of the above into the one HTML file |
 | `tests/` | Robot players that check the game |
@@ -88,6 +99,7 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python traps.py` | Every area: no spot you can enter but not leave |
 | `python fuzz.py` | A careless player: never off the ground, only portals change area |
 | `python reach.py` | Every item, exit and creature in the wide areas can be reached |
+| `python leapnet.py` | The same for Region 3, with leaps counted |
 | `python folk.py` | Every villager talks, and takes cover from danger |
 | `python people.py` | Villagers and animals are there however you arrive |
 | `python tut.py` | The parry and dodge lesson, start to finish |
@@ -98,6 +110,8 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python ruin.py` | The special items stun each boss at the right moment only |
 | `python reg1.py` | Region 1 start to finish with every side path. Add `1 '{"skip":1}'` for the main road only |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
+| `python wake.py` | Worshippers wake up when their group is beaten |
+| `python seal.py` | A sealed chest opens only when its group is beaten |
 | `python lampscr.py` | The lamp screen with far more gear than there is, scrolled by key and wheel |
 | `python lampsafe.py` | No creature notices you while you rest at a lamp |
 | `python lampback.py` | Dying, continuing and travelling bring you back to the right lamp |
@@ -112,6 +126,6 @@ The robot does not always win on hard.
 
 Each earlier version is its own commit, so you can go back to any of them.
 
-Regions 1 and 2 are at their full size. Region 3 still has its first, smaller layout.
+All three regions are at their full size.
 
 See `CREDITS.md` for the voices and fonts.

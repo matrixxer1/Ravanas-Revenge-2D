@@ -3,7 +3,7 @@ from run import session,HERE
 ALL="{ox:1,introSeen:1,tender:1,crackA2:1,crackB2:1,crackC4:1,plank3:1,towerOpen:1,reedGate:1,plank:1,shutter:1,ladder:1,nozzle:1,captain:1,yard:1,wall:1,oar:1,leaf:1,leafDoor:1,hoist:1,kite:1,ech0:1,ech1:1,ech2:1,loom:1,smith:1,clue:1,trial:1,mother:1,kingSeen:1,ending:1,dawn:1,cache2:1,reed:1,creditSeen:1}"
 async def f(pg,shot,errs):
     ev=pg.evaluate
-    await ev("TEST.hold=1"); await ev(open(HERE/'bot2.js',encoding='utf-8').read())
+    await ev("TEST.hold=1"); await ev(open(HERE/'bot2.js').read())
     setup="(F,room,x,y,yaw)=>{MENU.length=0;cine=null;load=null;mode='play';S=NEW();S.F=F;for(const k in ROOMN)S.met['r'+k]=1;S.lamps={A1:1,A4:1,B1:1,B4:1,C1:1,C4:1,C5:1};S.lamp='C4';killed={};enterRoom(room,x,y,yaw);pl.hp=maxHP();BOT.st(30);}"
     # 1 after dawn: every room loads, portals form one connected route both ways, no ordinary foes
     print('dawn rooms', await ev(f"(()=>{{const o=[];const su={setup};for(const r of Object.keys(ROOMN)){{const l={{A1:[7.9,13.6],A2:[10,51.6],A3:[24,60],A4:[8,41],A5:[-2,12],B1:[9,34],B2:[21,25.6],B3:[3.8,28],B4:[19.2,19.4],B5:[16.4,12],C1:[6,31],C2:[25,19],C3:[14.6,12],C4:[21,10],C5:[24.6,13]}}[r];su({ALL},r,...l,0);let u=0;for(let i=0;i<90;i++){{step();if(i%9===0)render();}}o.push(r+' foes '+foes.filter(f=>alive(f)&&!f.hide).map(f=>f.type)+' portals '+portals.filter(p=>!p.on||p.on()).map(p=>p.to));}}return o.join('\\n')}})()"))

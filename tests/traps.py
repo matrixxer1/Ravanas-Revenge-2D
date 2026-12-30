@@ -1,6 +1,6 @@
 import asyncio,sys,json
 from run import session,HERE
-L={'A1':[7.9,13.6],'A2':[10,51.6],'A3':[24,60],'A4':[8,41],'A5':[-2,12],'B1':[9,66],'B2':[22,61.6],'B3':[8.4,58.6],'B4':[31,46.8],'B5':[16.4,12],'C1':[6,31],'C2':[25,19],'C3':[14.6,12],'C4':[21,10],'C5':[24.6,13]}
+L={'A1':[7.9,13.6],'A2':[10,51.6],'A3':[24,60],'A4':[8,41],'A5':[-2,12],'B1':[9,66],'B2':[22,61.6],'B3':[8.4,58.6],'B4':[31,46.8],'B5':[16.4,12],'C1':[7.2,31.6],'C2':[40,22],'C3':[24.4,44.6],'C4':[50,22.8],'C5':[24.6,13]}
 ALL={k:1 for k in "ox introSeen tender towerOpen reedGate plank shutter ladder nozzle captain yard wall oar leaf leafDoor hoist kite ech0 ech1 ech2 loom smith clue trial mother kingSeen cache2 reed plank3 crackA2 crackB2 crackC4 sunB1 shortB1 cutB2 work cist court hall pwom".split()}
 async def f(pg,shot,errs):
     await pg.evaluate("TEST.hold=1"); await pg.evaluate(open(HERE/'traps.js').read())

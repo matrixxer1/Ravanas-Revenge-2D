@@ -29,6 +29,7 @@ Object.assign(GEO, {
     R.rect(16.4, 9.5, 20.4, 14.4, -2.95, r); cliffs(R, { hi: 3.3, lo: .45, dh: 7, dl: 4 });
     // keep the drop under the bridge open
     R.each((x, y, k) => { if (x > 1.5 && x < 11.5 && y > 3 && y < 11.5) { R.H[k] = -3; R.S[k] = 0; } }); thin(R, 5, 3, 7.6, 11.5, 2.7, 'plankx');
+    if (!F.stage) pCrack(R, 3.7, 17.3, 8.4, 17.3, { flag: 'crackB2', z: 2.7, h: 1.2, ramp: C.coir, say: 'The screen tears down. A rope hangs behind it, over a hidden yard.' }); if (!F.stage) pFence(R, 8.42, 17.2, 8.42, 19.5, 1.05);
     R.prop(() => { for (const x of [5.05, 7.55]) { for (let y = 3; y <= 11.6; y += 1.7) cap([x, y, 2.6], [x, y, 3.65], .06, .05, C.wood); ropeP([x, 2.6, 3.6], [x, 11.8, 3.6], .16); ropeP([x, 2.6, 3.15], [x, 11.8, 3.15], .16, .03); }
       // the leaning stone and the marked rope
       ell([11.6, 14.6, 2.6], V3.nrm([.2, .75, .62]), [1, 0, 0], V3.nrm([-.1, -.62, .75]), 2.3, 1.25, .8, C.rock, (X, Y, Z, v, d) => MAT.rock.s(X, Y, Z, v, d)); for (const [x, z] of [[14.2, .5], [11.4, 1.7], [8.8, 2.8]]) cap([x, 15.8, z - .2], [x, 15.8, z + 1.0], .07, .06, C.wood); ropeP([14.2, 15.8, 1.4], [11.4, 15.8, 2.6], .12); ropeP([11.4, 15.8, 2.6], [8.8, 15.8, 3.7], .12); for (const [x, z] of [[13.3, 1.7], [12.2, 2.15], [10.2, 3.0]]) for (const k of [-1, 1]) cap([x + k * .07, 15.8, z], [x + k * .05, 15.86, z - .22], .055, .045, C.white);
@@ -100,7 +101,7 @@ Object.assign(GEO, {
     R.scraps = [[5, 12.4], [12.6, 8.4], [13.4, 12.2], [5.4, 5.6], [14.6, 5.2]].map(([x, y]) => ({ x, y, cut: 0 }));
     return R; },
   C4(F) { // The last casting, 24 x 18 m
-    const R = new Room(24, 20, 6); R.ztop = 8; R.sky = F.dawn ? 'dawn' : 'stars'; R.lev = [-5, .16]; R.lg = .16; R.flow = [-.7, 0];
+    const R = new Room(24, 20, 6, F.stage ? undefined : [0, 11, 0, 0]); R.ztop = 8; R.sky = F.dawn ? 'dawn' : 'stars'; R.lev = [-5, .16]; R.lg = .16; R.flow = [-.7, 0];
     R.rect(1, 1, 23, 19, .3, 'ash'); R.rect(1, 8.4, 23, 11.6, .3, 'slate'); R.rect(18.6, 11.6, 23, 15.2, .3, 'slate'); R.rect(1, 15.2, 23, 18.2, -.12, 'slate', { body: 1 }); R.rect(1, 18.2, 23, 19, .55, 'slate');
     R.rect(.2, .2, 1, 19.6, 3.6, 'slate', { solid: 1 }); R.rect(.2, .2, 23, 1, 3.6, 'slate', { solid: 1 }); R.rect(.2, 8.6, 1, 11.4, .3, 'slate', { solid: 0 }); R.rect(-2, 8.6, .4, 11.4, .3, 'slate'); R.rect(23, .2, 23.6, 19.6, .75, 'slate', { solid: 1 }); R.rect(23, 8.6, 23.6, 11.4, .3, 'slate', { solid: 0 }); R.rect(23.4, 8.6, 25.4, 11.4, .3, 'slate'); R.rect(.2, 19, 23.6, 19.6, .95, 'slate', { solid: 1 }); R.rect(.2, 16, 1, 16.6, .9, 'slate', { solid: 1 });
     R.prop(() => { // moulds in rows, waist high
@@ -110,6 +111,10 @@ Object.assign(GEO, {
       // lean-to over the lamp, furnace in the bay
       for (const [x, y] of [[19, 15], [22.6, 15], [22.6, 11.9], [19, 11.9]]) cap([x, y, .3], [x, y, y > 14 ? 2.5 : 3.3], .08, .07, C.wood); box(3.2, 3.2, .3, 2.6, 2.8, 2.5, 0, C.iron, MAT.brick.s); quad([4.51, 2.4, .5], [4.51, 4, .5], [4.51, 4, 1.7], [4.51, 2.4, 1.7], C.ember, (X, Y, Z, v, d) => pick(C.ember, .5 + (fbm(Y * 3, Z * 3) - .5) * .9, d), [1, 0, 0]); cyl(3.2, 3.2, 2.8, 5.2, .6, .42, C.iron, MAT.brick.s, 12); });
     for (const x of [16.6, 13.8, 11, 8.2, 5.4]) for (const y of [7.4, 12.6]) { const c = cov(R, x, y, .62); } R.seg(2.2, 3.2, 4.2, 3.2, 1.3); R.col(19.4, 4.4, .16); R.col(10.6, 4.4, .16); for (const [x, y] of [[19, 15], [22.6, 15], [22.6, 11.9], [19, 11.9]]) R.col(x, y, .1);
+    if (!F.stage) { // the cold kiln, bricked up behind the east wall
+      R.each((x, y, k) => { if (y > .2) return; const q = hyp((x - 8) / 5.4, (y + 9.4) / 5.2); if (q < 1) R.set(k, .3, 'ash'); else if (x > 7 && x < 9 && y > -5.5) R.set(k, .3, 'slate'); else if (q < 1.16 && y > -9 && x + y > -1) { R.set(k, .85, 'slate'); R.S[k] = 1; } else if (q < 1.3 || (y > -4.5 && x > 5.6 && x < 10.4)) { R.set(k, x + y < -2 ? 3.4 : .85, 'slate'); R.S[k] = 1; } }); R.rect(7, -.2, 9, 1.05, .3, 'slate', { solid: 0 });
+      R.prop(() => { ell([8, -13.4, .3], AX, AY, AZ, 1.7, 1.5, 2.3, C.iron, (X, Y, Z, v, d) => Y > -12.9 && abs(X - 8) < .5 && Z < 1.4 ? pick(C.dark, .15, d) : MAT.brick.s(X, Y, Z, v - .1, d)); for (const [a, b, r] of [[4.6, -11.8, .5], [11.6, -6.8, .36]]) greatBell([a, b, .8], [.2, .3, -.9], r); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ell([8 + Math.cos(a) * 4.2, -9.4 + Math.sin(a) * 4.0, .3], AX, AY, AZ, .35, .25, .10, C.grey); } }); R.col(8, -13.4, 1.7); R.col(4.6, -11.8, .55); R.col(11.6, -6.8, .4);
+      pCrack(R, 7, .75, 9, .75, { flag: 'crackC4', z: .3, h: 2.6, lit: 0, ramp: C.slate, say: 'Cold ash pours out. Behind the wall, a kiln with no fire in it.' }); }
     return R; },
   C5(F) { // the open court, 22 m across
     const R = new Room(26, 26, 6); R.ztop = 8; R.sky = F.dawn ? 'dawn' : 'stars'; R.lev = [.40]; R.flow = [.3, .2]; R.wmin = 4; R.dryF = (x, y) => { const a = x - 13, b = y - 13, q = a * a + b * b; return q < 27.8 ? false : q > 29.4 ? true : Math.sqrt(q) > 5.35 + Math.sin(Math.atan2(b, a) * 5 + TIME * .6) * .07; }; R.falls = { x: .6, y0: 3, y1: 23, z0: -7, z1: 9 };

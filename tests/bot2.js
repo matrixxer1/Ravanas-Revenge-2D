@@ -16,7 +16,7 @@ Object.assign(BOT,{ dbg:[], hitlog:{},
    if(t.k==='tri'&&q.type!=='mother'){ const d=hyp(p.x-t.x,p.y-t.y),r=(t.r||.8)+.9; const mv=t.p>.55; if(d<r){ if(!mv)return 0; const b=Math.atan2(p.y-t.y,p.x-t.x)+.001,f0=Math.atan2(t.y-q.y,t.x-q.x),e=f0+Math.PI/2*(angDiff(b,f0)>=0?1:-1); this.steer(p.x+Math.cos(e)*2,p.y+Math.sin(e)*2); if(t.p>.9&&allows('dodge'))this.tap('dodge'); return 1; } }
    if(t.k==='tri'&&q.type==='mother'&&q.st==='slamw'){ const d=hyp(p.x-t.x,p.y-t.y); if(d<1.9){ const a=Math.atan2(p.y-q.y,p.x-q.x); this.steer(p.x+Math.cos(a)*3,p.y+Math.sin(a)*3); return 1; } if(t.p>.7){inp.ax=[0,0];return 1;} }
    if(q.type==='mother'&&q.st==='taps'){ const a=Math.atan2(p.y-q.y,p.x-q.x); if(dTo(q)<3.6)this.steer(p.x+Math.cos(a)*3,p.y+Math.sin(a)*3); return 1; }
-   if(t.k==='posts'){ const bp=behindPost(q); if(!bp(p.x,p.y)){ let b=null,bd=99; for(const [x,y] of R.posts){ const a=Math.atan2(y-q.y,x-q.x),X=x+Math.cos(a)*.9,Y=y+Math.sin(a)*.9,d=hyp(X-p.x,Y-p.y); if(d<bd){bd=d;b=[X,Y];} } const pt=this.path(b[0],b[1],.3); this.steer(...(pt.ok&&pt.pts.length>1?pt.pts[1]:b)); return 1; } inp.ax=[0,0]; return 1; }
+   if(t.k==='posts'){ const bp=behindPost(q); if(!R.poles)return 0; if(!bp(p.x,p.y)){ let b=null,bd=99; for(const [x,y] of (R.poles?R.poles.P:[])){ const a=Math.atan2(y-q.y,x-q.x),X=x+Math.cos(a)*.9,Y=y+Math.sin(a)*.9,d=hyp(X-p.x,Y-p.y); if(d<bd){bd=d;b=[X,Y];} } const pt=this.path(b[0],b[1],.3); this.steer(...(pt.ok&&pt.pts.length>1?pt.pts[1]:b)); return 1; } inp.ax=[0,0]; return 1; }
    if(t.k==='circle'&&!t.c&&hyp(p.x-t.x,p.y-t.y)<1.6){ this.steer(p.x+(p.x-t.x||1),p.y+(p.y-t.y)); return 1; } }
   return 0; },
  old:BOT.duel,

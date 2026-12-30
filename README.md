@@ -18,12 +18,26 @@ Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Everything is inside that one 
 | Drink | R | Square |
 | Interact | E | Triangle or Cross |
 | Lock on / next target | Tab / F | R3 |
-| Journal | M | |
+| Map and journal | M | |
 | Pause | Esc | Options |
 
 Story lines wait for you: press E, click, or press Cross to go on. The first press shows the whole line, the next one moves on. Under Pause, Options you can set Dialogue to move by itself, and Text speed to Slow, Normal or Instant.
 
-At an oil lamp you see your ferryman beside everything you own. Move the cursor to try something on, press E to equip it.
+At an oil lamp you see your ferryman beside everything you own. Move the cursor to try something on, press E to equip it. Two charms can be worn at once.
+
+Press M for a map of the place you are in. It fills in as you walk.
+
+## Hidden minibosses
+
+Each region hides one, in its own small arena behind something that breaks. The people nearby and the marks on the ground tell you where. You can skip them all, but each one drops the item that makes that region's boss easier.
+
+| Region | Miniboss | Drops | Use it when |
+| --- | --- | --- | --- |
+| 1 | Chain Tender | Still Water | the Gate Ox draws in the water |
+| 2 | Screen Captain | True Image | the Gilt Kite has copies out |
+| 3 | Ash Smith | Last Silence | the Bell Mother is in the middle of her song |
+
+Used at that moment, the item stuns the boss. All three also work on the king, each in its matching phase.
 
 Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, "I'm stuck".
 
@@ -34,7 +48,10 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `Ravanas_Revenge_2D.html` | The finished game |
 | `src/` | The game code, joined in file-name order |
 | `src/07b_icons.js` | Every icon, drawn in code: weapons, armour, supers, items, notes, places |
-| `voice/` | 143 recorded lines and grunts, with their timings |
+| `src/06d_land.js`, `src/06e_big1.js` | The kit for wide areas, and Region 1 laid out with it |
+| `src/09f_life.js`, `src/09g_big1.js` | Villagers, their work, animals, and what is hidden in Region 1 |
+| `src/08d_finds.js` | Charms, new gear and the map |
+| `voice/` | 177 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette and pixel fonts |
 | `build.py` | Joins all of the above into the one HTML file |
 | `tests/` | Robot players that check the game |
@@ -53,6 +70,10 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | --- | --- |
 | `python traps.py` | Every area: no spot you can enter but not leave |
 | `python fuzz.py` | A careless player: never off the ground, only portals change area |
+| `python reach.py` | Every item, exit and creature in the wide areas can be reached |
+| `python folk.py` | Every villager talks, and takes cover from danger |
+| `python ruin.py` | The special items stun each boss at the right moment only |
+| `python reg1.py` | Region 1 start to finish with every side path. Add `1 '{"skip":1}'` for the main road only |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
 | `python nav.py` | The lamp screen with keyboard, mouse and controller |
 | `python man.py` | Every story scene, moving on by click and by itself |
@@ -64,5 +85,7 @@ The robot does not always win on hard. In `whole.py` it can lose to the Bell Mot
 ## Versions
 
 Each earlier version is its own commit, so you can go back to any of them.
+
+Region 1 is at its full size. Regions 2 and 3 still have their first, smaller layouts.
 
 See `CREDITS.md` for the voices and fonts.

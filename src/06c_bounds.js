@@ -19,10 +19,10 @@ const ZONE = {
   C5: (x, y) => hyp(x - 13, y - 13) < 10.98 || inR(x, y, 22.6, 11.4, 28.4, 14.6),
 };
 const WETK = { ramp: C.slate, h: .30, w: .24 }, RAILS = {
-  A1: R => { fence(R, [[9.45, 8.75], ...oval(7.2, 13, 5.5, 8.0, -28, 206, 24)], 'rope'); fence(R, [[5.75, -1.5], [8.45, -1.5]], 'rail', { step: .9 }); },
-  A2: R => { fence(R, oval(9, 20.5, 6.0, 6.95, -4, 184, 14), 'rope'); for (const x of [4.75, 13.25]) fence(R, [[x, -6.9], [x, -4.1]], 'rope', { step: .95 }); },
-  A3: R => { fence(R, [[20.05, 28], [20.05, 32.8], [25.95, 32.8], [25.95, 28]], 'rope'); fence(R, [[4.6, -3.1], [4.6, -5.95], [9.0, -5.95], [9.0, -3.1]], 'rail'); },
-  A4: R => { fence(R, [[14.35, 9.0], [14.35, 20.35], [8.45, 20.35]], 'rail'); fence(R, [[6.4, 20.35], [3.15, 20.35], [3.15, 16.9]], 'rail'); for (const x of [6.62, 8.38]) fence(R, [[x, 23.6], [x, 30.85]], 'rail'); fence(R, [[14.75, 3.0], [15.75, 1.2], [17.5, .45], [19.8, .45], [21.0, 1.9], [21.55, 3.4], [21.15, 6.6], [20.2, 8.75], [18.6, 9.5], [16.6, 9.5], [15.3, 8.95]], 'rope'); },
+  A1: R => { fence(R, [[9.45, 8.75], ...oval(7.2, 13, 5.5, 8.0, -28, 66, 10)], 'rope'); fence(R, oval(7.2, 13, 5.5, 8.0, 98, 206, 12), 'rope'); },
+  A2: R => { fence(R, oval(9, 20.5, 6.0, 6.95, -4, 62, 5), 'rope'); fence(R, oval(9, 20.5, 6.0, 6.95, 116, 184, 5), 'rope'); for (const x of [4.75, 13.25]) fence(R, [[x, -6.9], [x, -4.1]], 'rope', { step: .95 }); },
+  A3: R => { for (const x of [20.05, 25.95]) fence(R, [[x, 28], [x, 30.6]], 'rope'); for (const x of [4.6, 9.0]) fence(R, [[x, -3.1], [x, -5.6]], 'rail'); },
+  A4: R => { fence(R, [[14.35, 9.0], [14.35, 20.35], [8.45, 20.35]], 'rail'); fence(R, [[6.4, 20.35], [3.15, 20.35], [3.15, 16.9]], 'rail'); for (const x of [6.62, 8.38]) fence(R, [[x, 23.6], [x, 30.3]], 'rail'); fence(R, [[14.75, 3.0], [15.75, 1.2], [16.6, .7]], 'rope'); fence(R, [[21.0, 1.9], [21.55, 3.4], [21.15, 6.6], [20.2, 8.75], [18.6, 9.5], [16.6, 9.5], [15.3, 8.95]], 'rope'); },
   A5: R => { if (S.F.ox) R.each((x, y, k) => { if (hyp(x - 12, y - 3.95) < 1.5 && R.H[k] > -.1 && R.H[k] < .13) R.set(k, .13, 'pale'); }); fence(R, oval(12, 12, 9.85, 9.85, -22, 136, 26), 'kerb', { ramp: C.stone, h: .42 }); fence(R, [[10.3, .85], [13.7, .85]], 'kerb', { ramp: C.stone, h: .95, w: .6, step: .85 }); },
   B1: R => { const k = { ramp: C.sand, h: .46 }; fence(R, [[-1.2, -1.6], [-1.2, 37.8], [20.95, 37.8], [20.95, -1.6]], 'kerb', k); },
   B2: R => { for (const p of [[[2.7, 2.8], [4.85, 2.8]], [[7.7, 2.8], [9.3, 2.8]], [[3.7, 11.7], [4.85, 11.7]], [[7.7, 11.7], [8.3, 11.7]], [[7.0, 19.2], [8.3, 19.2]]]) fence(R, p, 'rope', { step: .9 }); fence(R, [[26.2, 10], [26.2, 24.8], [23.4, 24.8], [23.4, 28.2], [18.7, 28.2]], 'rope'); fence(R, [[-2.8, 28.2], [6.3, 28.2], [6.3, 20.9]], 'rope'); },
@@ -34,7 +34,7 @@ const WETK = { ramp: C.slate, h: .30, w: .24 }, RAILS = {
   C5: R => { fence(R, oval(13, 13, 11.0, 11.0, 13, 347, 64), 'kerb', WETK); fence(R, [[24.5, 11.7], [28.3, 11.7], [28.3, 14.3], [24.5, 14.3]], 'kerb', WETK); },
 };
 const court = (x, y) => hyp(x - 13, y - 13) < 10.98 && (x < 23.1 || y < 10.9 || y > 15.1), LOCK = { ox: [(x, y) => hyp(x - 12, y - 12) < 9.6 && x > 3.4, [7, 12]], kite: [(x, y) => y > .7 && x < (y > 9.9 && y < 14.1 ? 17.5 : 18.4), [14, 9]], mother: [court, [19, 13]], king: [court, [18.4, 13]] };
-const setBounds = id => { if (ZONE[id]) R.zone(ZONE[id]); R.lip = id === 'C5' ? 0 : .14; if (RAILS[id]) RAILS[id](R); }, sealArena = type => { [R.lock, R.spot] = LOCK[type]; }, sealed = () => !!(boss && !boss.dead);
+const setBounds = id => { if (ZONE[id]) { const z = ZONE[id], q = R.onLand; R.zone(q ? (x, y) => q(x, y) || z(x, y) : z); } R.lip = id === 'C5' ? 0 : .14; if (RAILS[id]) RAILS[id](R); }, sealArena = type => { [R.lock, R.spot] = LOCK[type]; }, sealed = () => !!(boss && !boss.dead);
 function rescue(quiet) { // put the player back on sure footing
   const p = pl, good = q => q && R.free(q[0], q[1], R.hAt(q[0], q[1])), q = (quiet ? [p.safe, R.spot, R.entry] : [R.lock ? R.spot : R.entry, p.safe]).find(good) || R.entry;
   for (let i = 0; i < 12; i++) P_(p.x + rnd(-.3, .3), p.y + rnd(-.3, .3), p.gz + rnd(0, 1.4), { vz: .02, l: 34, c: 0x8ff0e0, s: 2 });

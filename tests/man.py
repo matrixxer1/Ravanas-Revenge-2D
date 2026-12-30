@@ -1,5 +1,5 @@
 import asyncio,json
-from run import session
+from run import session,HERE
 # dialogue that waits: nothing moves on without a press, every line is shown, two presses per line at most, no line lost
 JS="""([id,at,adv,speed,press])=>{OPT.adv=adv;OPT.speed=speed;MENU.length=0;cine=null;S=NEW();S.F={introSeen:1,ox:1,kite:1,mother:1};if(at)enterRoom(...at);const seen=[];let fin=0,held=0,n=0,wait=0,lines={};const pv=playVoice;playVoice=(k,o)=>{seen.push(k);};playCine(id,()=>{fin=1;},id==='look'?'A1':id==='wall'?[3.6,15]:undefined);
  let last=null,t0=0;for(;n<200000&&!fin;n++){inp.q={};const s=cine.sub;if(s!==last){if(last)lines[last.k]=+(last.t).toFixed(1);last=s;t0=n;}if(holding(cine)){held++;}

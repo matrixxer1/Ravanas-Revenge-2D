@@ -1,7 +1,7 @@
 import asyncio,sys,json
 from run import session,HERE
-L={'A1':[7.9,13.6],'A2':[9,23.4],'A3':[23.2,28],'A4':[11.2,19.8],'A5':[-2,12],'B1':[9,34],'B2':[21,25.6],'B3':[3.8,28],'B4':[19.2,19.4],'B5':[16.4,12],'C1':[6,31],'C2':[25,19],'C3':[14.6,12],'C4':[21,10],'C5':[24.6,13]}
-ALL={k:1 for k in "ox introSeen tender towerOpen reedGate plank shutter ladder nozzle captain yard wall oar leaf leafDoor hoist kite ech0 ech1 ech2 loom smith clue trial mother kingSeen cache2 reed".split()}
+L={'A1':[7.9,13.6],'A2':[10,51.6],'A3':[24,60],'A4':[8,41],'A5':[-2,12],'B1':[9,34],'B2':[21,25.6],'B3':[3.8,28],'B4':[19.2,19.4],'B5':[16.4,12],'C1':[6,31],'C2':[25,19],'C3':[14.6,12],'C4':[21,10],'C5':[24.6,13]}
+ALL={k:1 for k in "ox introSeen tender towerOpen reedGate plank shutter ladder nozzle captain yard wall oar leaf leafDoor hoist kite ech0 ech1 ech2 loom smith clue trial mother kingSeen cache2 reed plank3 crackA2 crackB2 crackC4".split()}
 async def f(pg,shot,errs):
     await pg.evaluate("TEST.hold=1"); await pg.evaluate(open(HERE/'traps.js',encoding='utf-8').read())
     for r,(x,y) in L.items():

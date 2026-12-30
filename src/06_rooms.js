@@ -2,16 +2,16 @@
 const nz = (x, y, s = 1) => (fbm(x * .35 * s + 11, y * .35 * s + 5) - .5);
 const GEO = {
   A1(F) { // The empty landing, 22 x 14 m
-    const R = new Room(14, 22, 7); R.ztop = 9; R.flow = [-.25, -.6];
-    R.each((x, y, k) => {
+    const R = new Room(14, 22, 7, F.stage ? undefined : BIG.A1.ext); R.id = 'A1'; R.ztop = 9; R.flow = [-.25, -.6]; if (!F.stage) land(R, BIG.A1);
+    R.each((x, y, k) => { if (y < -7 || y > 29 || x < -7 || x > 21) return;
       const e = hyp((x - 7.2) / 5.6, (y - 13) / 8.2) + nz(x, y) * .55; let z = -3, m = 'earth';
       if (e < 1.28) z = -1.2; if (e < 1.17) z = -.3; if (e < 1.08) z = .1; if (e < 1) z = .35; if (e < .9) z = .55;
       if (z < .3) m = 'mud';
       // bund: a raised bank running east, stone lip on the lake side
       if (x > 5 && x < 9.2 && y < 9.5) { const r = clamp((9.4 - y) / 2.6, 0, 1); const h = .55 + floor(r * 8 + .01) / 8 * .85; z = max(z, h); m = r >= 1 ? 'earth' : 'plankx'; if (x < 5.55 || x > 8.65) { m = 'stone'; z = r >= 1 ? 1.62 : h; if (r < 1 && r > 0) { m = 'earth'; z = h - .1; } } }
-      else if (x >= 9.2 && y < 8.6 && z < .2) { // paddies below the bund
+      else if (x >= 9.2 && y < 8.6 && z < .2 && !(y < -6.8 && !F.stage)) { // paddies below the bund
         const gx = (x - 9.2) % 3.4, gy = (y + 30) % 4.6; z = gx < .5 || gy < .5 ? .22 : -.12; m = z > 0 ? 'grass' : 'paddy'; if (x > 19 - abs(nz(x, y)) * 6) z = -3; }
-      if (z > -2.9) R.set(k, z, m);
+      if (z > -2.9 && (z > .2 || R.H[k] < z || (x >= 9.2 && y < 8.6))) R.set(k, z, m);
     });
     R.rect(8.65, -7, 9.2, 8.4, 1.62, 'stone'); R.rect(5, -7, 5.55, 6.9, 1.62, 'stone');
     pTree(R, 2.4, 18.2, .55, 1.05, { jack: 1, seed: 3, lean: [-.7, .5], n: 30, sp: 2.9, h: 4.4 });
@@ -26,17 +26,17 @@ const GEO = {
     pBush(R, 11, 9.8, .3, 1.1, 3); pBush(R, 5.4, 19.3, .4, 1.2, 4); pBush(R, 10.8, 13.6, .3, 1, 5); pRock(R, 9.9, 15.2, .5, .9, 3); pRock(R, 2.4, 11.6, .4, .7, 5);
     R.prop(() => { // fish baskets by the bund
       for (const [a, b, r] of [[6.05, 6.35, .3], [8.2, 5.6, .26]]) { cyl(a, b, R.hAt(a, b), R.hAt(a, b) + r * 1.7, r, r * .75, C.wick, (X, Y, Z, v, d) => pick(C.wick, v + ((floor(Z * 12) + floor((X - Y) * 12)) & 1 ? .12 : -.1), d), 14); } });
-    return R;
+    if (!F.stage) { BIG.A1.dress(R, F); rim(R, BIG.A1); } return R;
   },
   A2(F) { // Chainhouse, 18 x 24 m
-    const R = new Room(18, 24, 7); R.ztop = 9.5; R.lev = [0, F.towerOpen ? -1.55 : .34, F.towerOpen ? .28 : -.75]; R.flow = [0, -.5];
+    const big = !F.stage, R = new Room(18, 24, 7, big ? BIG.A2.ext : undefined); R.id = 'A2'; R.ztop = 9.5; R.lev = [0, F.towerOpen ? -1.55 : .34, F.towerOpen ? .28 : -.75, .34]; R.flow = [0, -.5]; if (big) land(R, BIG.A2); const N0 = big ? -25 : -7, S1 = big ? 43 : 25, S2 = big ? 20.5 : 25;
     R.each((x, y, k) => {
       const e = hyp((x - 9) / 6.4, (y - 20.5) / 7.4) + nz(x, y) * .5; let z = -3, m = 'earth';
       if (e < 1.16) { z = -.3; m = 'mud'; } if (e < 1.06) z = .15; if (e < .98) { z = .6; m = 'earth'; }
-      if (z > -2.9) R.set(k, z, m);
+      if (z > -2.9 && (z > .2 || R.H[k] < z)) R.set(k, z, m);
     });
     // the reservoir wall north and south of the tower
-    R.rect(-7, 7.6, 4.4, 10.2, 2.3, 'brick'); R.rect(-7, 7.6, 4.4, 8.1, 2.75, 'stone'); R.rect(13.6, 7.6, 25, 10.2, 1.1, 'brick'); R.rect(13.6, 7.6, 25, 8.1, 1.45, 'stone');
+    R.rect(N0, 7.6, 4.4, 10.2, 2.3, 'brick'); R.rect(N0, 7.6, 4.4, 8.1, 2.75, 'stone'); R.rect(13.6, 7.6, S1, 10.2, big ? 2.1 : 1.1, 'brick'); R.rect(13.6, 7.6, S1, 8.1, big ? 2.5 : 1.45, 'stone');
     // lower pool (body 2) either side of the approach
     R.rect(2.2, 14, 5.6, 19, -1.3, 'mud', { body: 2 }); R.rect(12.4, 14, 15.8, 19, -1.3, 'mud', { body: 2 }); R.rect(1.7, 13.6, 2.2, 19.5, .9, 'stone'); R.rect(15.8, 13.6, 16.3, 19.5, .9, 'stone'); R.rect(1.7, 19, 6.1, 19.5, .9, 'stone'); R.rect(11.9, 19, 16.3, 19.5, .9, 'stone'); R.rect(5.6, 14, 6.1, 19.5, .9, 'stone'); R.rect(11.9, 14, 12.4, 19.5, .9, 'stone');
     // tower: tall back walls, cut-away front walls
@@ -49,8 +49,8 @@ const GEO = {
     R.rect(5, 6, 6.6, 9, 1.45, 'plank'); R.rect(5, 9, 6.6, 9.5, 1.15, 'pale'); R.rect(5, 9.5, 6.6, 10, .88, 'pale');
     // the drowned steps, east
     for (let k = 0; k < 5; k++) { R.rect(6.6, 3.5 - k * .5, 11.4, 4 - k * .5, .6 - (k + 1) * .36, 'pale', { body: 1 }); R.rect(6.6, -2 - k * .5, 11.4, -1.5 - k * .5, -1.2 + k * .36, 'pale', { body: 1 }); }
-    R.rect(6.6, -1.5, 11.4, 1.5, -1.2, 'pale', { body: 1 }); R.rect(-7, -4, 6.1, 4, -1.7, 'mud', { body: 1 }); R.rect(11.9, -4, 25, 4, -1.7, 'mud', { body: 1 }); R.rect(6.1, -4, 6.6, 4, .9, 'stone'); R.rect(11.4, -4, 11.9, 4, .9, 'stone');
-    R.rect(-7, -7, 25, -4, .6, 'earth'); R.rect(-7, 4, 4, 7.6, .9, 'grass'); R.rect(14, 4, 25, 7.6, .9, 'grass');
+    R.rect(6.6, -1.5, 11.4, 1.5, -1.2, 'pale', { body: 1 }); R.rect(N0, -4, 6.1, 4, -1.7, 'mud', { body: 1 }); R.rect(11.9, -4, S2, 4, -1.7, 'mud', { body: 1 }); R.rect(6.1, -4, 6.6, 4, .9, 'stone'); R.rect(11.4, -4, 11.9, 4, .9, 'stone');
+    R.rect(big ? -14 : -7, -7, S2, -4, .6, 'earth'); R.rect(N0, 4, 4, 7.6, .9, 'grass'); R.rect(14, 4, S2, 7.6, .9, 'grass');
     R.dark = (X, Y, Z) => X > 4.4 && X < 13.2 && Y > 4.4 && Y < 13.2 && Z < 5 && !(X > 10.2 && X < 12.6 && Y > 8.6 && Y < 11.2 && Z < .8);
     // arch over the east door, wall trims
     R.prop(() => { for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI; box(9 + Math.cos(a) * 1.6, 4.55, 2.6 + Math.sin(a) * 1.3, .55, 1.06, .4, 0, C.stone, MAT.stone.s); } for (const a of [7.4, 10.6]) box(a, 4.55, .6, .4, 1.06, 2.1, 0, C.stone, MAT.stone.s); box(9, 4.5, 3.9, 3.6, 1, 1.3, 0, C.brick, MAT.brick.s);
@@ -75,16 +75,16 @@ const GEO = {
       const rf = (X, Y, Z, v, d) => pick(C.brick, v + ((floor(Z * 9) & 1) ? .1 : -.1) + (hash(floor((X - Y) * 5), floor(Z * 9)) - .5) * .25, d), a = [3.3, 3.3, 7.1], b = [14.7, 3.3, 7.1], c = [14.7, 14.7, 7.1], e = [3.3, 14.7, 7.1], t = [9, 9, 9.1];
       tri(b, c, t, C.brick, rf); tri(c, e, t, C.brick, rf); tri(a, b, t, C.brick, rf); tri(e, a, t, C.brick, rf); cap(t, [9, 9, 9.45], .12, .03, C.brass);
     } });
-    return R;
+    if (big) { BIG.A2.dress(R, F); rim(R, BIG.A2); } return R;
   },
   A3(F) { // Reed compass, 30 x 30 m
-    const R = new Room(30, 30, 6); R.ztop = 6; R.flow = [0, -.4]; const E = [2, 10.5, 19, 27.5];
-    R.each((x, y, k) => { const n = nz(x, y) * 3.2; let z = -3, m = 'earth'; const d = min(x - 1 + n, 29 - x + n, y - 1 + n, 29.5 - y + n); if (d > -1.2) { z = -.35; m = 'mud'; } if (d > -.6) z = 0; if (d > 0) { z = .3; m = 'earth'; }
+    const big = !F.stage, R = new Room(30, 30, 6, big ? BIG.A3.ext : undefined); R.id = 'A3'; R.ztop = big ? 7 : 6; R.flow = [0, -.4]; const E = [2, 10.5, 19, 27.5]; if (big) land(R, BIG.A3);
+    R.each((x, y, k) => { if (x < -6 || x > 36 || y < -6 || y > 36) return; const n = nz(x, y) * 3.2; let z = -3, m = 'earth'; const d = min(x - 1 + n, 29 - x + n, y - 1 + n, 29.5 - y + n); if (d > -1.2) { z = -.35; m = 'mud'; } if (d > -.6) z = 0; if (d > 0) { z = .3; m = 'earth'; }
       const inx = x > 2 && x < 27.5, iny = y > 2 && y < 27.5; if (inx && iny) { z = .3; m = 'earth'; }
-      if (x > 20 && x < 26 && y > 27) { z = .3; m = 'earth'; }
-      if (z > -2.9) R.set(k, z, m); });
+      if (x > 20 && x < 26 && y > 27 && (!big || y < 31)) { z = .3; m = 'earth'; }
+      if (z > -2.9 && (z > .2 || R.H[k] < z)) R.set(k, z, m); });
     // north-east lip: the gap before the granary plank
-    R.rect(3, -6, 11, 2, -3, 'mud'); R.rect(4.5, .5, 9, 2, .3, 'plankx'); R.rect(4.5, -6, 9, -3, .3, 'plank'); if (F.plank) R.rect(6.2, -3, 7.6, .5, .3, 'plank');
+    R.rect(3, big ? -3 : -6, 11, 2, -3, 'mud'); R.rect(4.5, .5, 9, 2, .3, 'plankx'); R.rect(4.5, -6, 9, -3, .3, 'plank'); if (F.plank) R.rect(6.2, -3, 7.6, .5, .3, 'plank');
     R.rect(9.6, 8, 10.4, 9.6, -.1, 'mud');
     const G2 = 1; // half a gate
     const gx = [6.25, 14.75, 23.25]; // chamber centres, north to south and east to west
@@ -107,12 +107,12 @@ const GEO = {
     pLotus(R, 31.5, 6, 0, 12, 4, 3); pLotus(R, 33, 24, 0, 11, 3, 4); pLotus(R, 1.6, -3.4, 0, 9, 3, 5); pLotus(R, 13, -2.6, 0, 11, 4, 6); pLotus(R, -3, 8, 0, 10, 3, 7); pLotus(R, 12, 32.5, 0, 11, 3, 8);
     // cloth strips on the right gates, pointing downstream
     R.cloths = [[23.25, 19, -1, 0], [19, 14.75, 0, -1], [14.75, 19, 0, 1], [10.5, 23.25, 0, -1], [6.25, 19, -1, 0], [6.25, 10.5, -1, 0], [6.75, 2, -1, 0]];
-    return R;
+    if (big) { BIG.A3.dress(R, F); rim(R, BIG.A3); } return R;
   },
   A4(F) { // Hunger on stilts, 24 x 16 m
-    const R = new Room(16, 24, 7); R.ztop = 7.5; R.flow = [0, -.4]; const f = 1.5;
-    R.each((x, y, k) => { const e = hyp((x - 17.5) / 3.6, (y - 5) / 5) + nz(x, y) * .6; if (e < 1.1) R.set(k, -.2, 'mud'); if (e < 1) R.set(k, .3, 'earth'); });
-    R.rect(6.4, 22.5, 8.6, 31, .3, 'plank'); for (let k = 0; k < 4; k++) R.rect(6.4, 22 - k * .5, 8.6, 22.5 - k * .5, .3 + (k + 1) * .3, 'plank');
+    const big = !F.stage, R = new Room(16, 24, 7, big ? BIG.A4.ext : undefined); R.id = 'A4'; R.ztop = 7.5; R.flow = [0, -.4]; const f = 1.5; if (big) land(R, BIG.A4);
+    R.each((x, y, k) => { const e = hyp((x - 17.5) / 3.6, (y - 5) / 5) + nz(x, y) * .6; if (e < 1.1 && R.H[k] < -.2) R.set(k, -.2, 'mud'); if (e < 1) R.set(k, .3, 'earth'); });
+    R.rect(6.4, 22.5, 8.6, big ? 30.5 : 31, .3, 'plank'); for (let k = 0; k < 4; k++) R.rect(6.4, 22 - k * .5, 8.6, 22.5 - k * .5, .3 + (k + 1) * .3, 'plank');
     R.rect(3, 16.5, 14.6, 20.5, f, 'plankx'); // porch
     R.rect(3, 3, 13, 16.5, f, 'plankx'); R.rect(13, 5, 14.6, 16.5, f, 'plank'); // floor and south ledge
     // walls: tall behind, low in front
@@ -147,7 +147,7 @@ const GEO = {
       const tl = (X, Y, Z, v, d) => { const u = floor(Y * 4), w = floor((Z + X * .0) * 7); return pick(C.brick, v + (Y * 4 - u < .25 ? -.2 : .06) + (hash(u, w) - .5) * .3 + (Z * 7 - w < .2 ? -.12 : 0), d); }, r0 = f + 2.75, r1 = f + 5.3;
       quad([14.7, 1.6, r0], [14.7, 17.6, r0], [8, 15.6, r1], [8, 3.6, r1], C.brick, tl); quad([1.4, 1.6, r0], [1.4, 17.6, r0], [8, 15.6, r1], [8, 3.6, r1], C.brick, tl); tri([14.7, 17.6, r0], [1.4, 17.6, r0], [8, 15.6, r1], C.brick, (X, Y, Z, v, d) => tl(Y, X, Z, v, d)); cap([8, 3.4, r1 + .05], [8, 15.8, r1 + .05], .16, .16, C.brick); cap([8, 15.8, r1], [8, 16.5, r1 + .55], .14, .05, C.brick); cap([8, 3.4, r1], [8, 2.7, r1 + .55], .14, .05, C.brick);
     } });
-    return R;
+    if (big) { BIG.A4.dress(R, F); rim(R, BIG.A4); } return R;
   },
   A5(F) { // The Gate Ox, 18 m stepped basin
     const R = new Room(24, 24, 7); R.ztop = 8; R.lev = [0, F.ox ? -.5 : .16, F.ox ? .05 : -2]; const cx = 12, cy = 12; R.flow = [.2, .5];

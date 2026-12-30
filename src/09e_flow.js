@@ -1,11 +1,11 @@
 // ===== what follows a guardian's fall, goals, scenes to watch again, and the map =====
 const GOAL = { B1: 'Find the fountain whose shadow points the wrong way.', B2: 'Cross the ropes to the listening wall.', B3: 'Walk past the polished wall.', B4: 'Climb between the claws to the summit.', B5: 'Take the second ring from the Gilt Kite.', C1: 'Cross the hanging road. Listen for her signal.', C2: 'Strike the spoons. Follow the echo that comes late.', C3: 'Get through the gale and the loom.', C4: 'Pass the workshop. Find the woman in the spray.', C5: 'Stand before the Bell Mother.' };
-const COUNTER = { still: ' Defeats: a wall of water.', image: ' Defeats: copies and borrowed faces.', silence: ' Defeats: any song.' };
+const COUNTER = {};
 function bossEnd() { // the guardian comes apart, then its scene plays
   endT--; for (const f of foes) f.dt = (f.dt || 0) + 1; const o = foes.find(f => f.def.boss && !f.def.copy); if (o && endT % 8 === 0 && endT > 30) burst(o.x + rnd(-1, 1), o.y + rnd(-1, 1), rnd(1, 2.4), 8, o.type === 'ox' ? [0xffd76a, 0xe8f8e8, 0x4f9080] : o.def.col, { v: .06, up: .09 });
   if (endT === 0) { const g = endG || 'ox'; endG = null; const back = (...p) => { enterRoom(...p); pl.hp = maxHP(); pl.st = maxSt(); mode = 'play'; };
-    if (g === 'ox') { freshOx = 1; enterRoom('A5', 9, 15.4, 0); playCine('mouth', () => { back('A5', 9, 15.4, 0); goalSay(); gain('Still Water', 'A new super. Equip it at a lamp. The first ring adds 5 stamina.'); save(); }); }
-    else if (g === 'kite') { enterRoom('B5', 12.2, 14.6, -2.3); playCine('maker', () => { back('B5', 11, 4.6, -1.8); goalSay(); gain('True Image', 'A new super. Equip it at a lamp. The second ring adds 2 m to locking on.'); save(); }); }
+    if (g === 'ox') { freshOx = 1; enterRoom('A5', 9, 15.4, 0); playCine('mouth', () => { back('A5', 9, 15.4, 0); goalSay(); gain('The first ring', 'Taken from the Gate Ox. You have 5 more stamina.', 'ring1'); save(); }); }
+    else if (g === 'kite') { enterRoom('B5', 12.2, 14.6, -2.3); playCine('maker', () => { back('B5', 11, 4.6, -1.8); goalSay(); gain('The second ring', 'Taken from the Gilt Kite. You can lock on from 2 m further away.', 'ring2'); save(); }); }
     else travel('C5', 15.6, 13.6, 3.5, true); return; }
   camUpdate(); partTick(); }
 const SCN = [['tale', 'The king who would not sink'], ['cross', 'One more crossing'], ['voice', 'A voice without breath'], ['mouth', 'The first mouth', 'ox', ['A5', 9, 15.4, 0]], ['wall', 'What the plaster kept', 'wall', ['B3', 3.6, 15.4, -1.57]], ['maker', 'The mirror maker', 'kite', ['B5', 12, 14, -2.3]], ['refuse', 'The bell refuses', 'trial', ['C5', 19, 13, 3.14]], ['revision', 'The king’s revision', 'kingSeen', ['C5', 15, 13, 3.14]], ['count', 'Count yourself', 'ending', ['C5', 15, 13, 3.14]]];

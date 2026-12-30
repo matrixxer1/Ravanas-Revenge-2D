@@ -24,32 +24,32 @@ const WN = (() => { // tileable noise for water
 
 const SLIDE = [.35, -.35, .7, -.7, 1.05, -1.05].map(a => [Math.cos(a) * Math.cos(a), Math.cos(a) * Math.sin(a)]);
 class Room {
-  constructor(w, h, mg = 6) {
-    this.w = w; this.h = h; this.mg = mg; this.nx = (w + 2 * mg) * 2; this.ny = (h + 2 * mg) * 2; const n = this.nx * this.ny;
+  constructor(w, h, mg = 6, ext = [0, 0, 0, 0]) { // ext: extra metres of land to the north, east, south and west of the plan
+    const [n_, e_, s_, w_] = ext; this.mx = mg + n_; this.my = mg + e_; this.X1 = w + s_ + mg; this.Y1 = h + w_ + mg; this.nx = (this.X1 + this.mx) * 2; this.ny = (this.Y1 + this.my) * 2; const n = this.nx * this.ny;
     this.H = new Float32Array(n).fill(-3); this.M = new Uint8Array(n); this.S = new Uint8Array(n); this.B = new Uint8Array(n); this.lev = [0]; this.flow = [0, 0]; this.lip = .14;
     this.props = []; this.roofs = []; this.cols = []; this.cano = []; this.lights = []; this.dark = null; this.hot = null; this.ztop = 9;
   }
-  ci(x, y) { const i = floor((x + this.mg) * 2), j = floor((y + this.mg) * 2); return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? -1 : j * this.nx + i; }
+  ci(x, y) { const i = floor((x + this.mx) * 2), j = floor((y + this.my) * 2); return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? -1 : j * this.nx + i; }
   hAt(x, y) { const i = this.ci(x, y); return i < 0 ? -3 : this.H[i]; }
-  each(f) { for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) { const k = j * this.nx + i; f(i / 2 + .25 - this.mg, j / 2 + .25 - this.mg, k); } }
+  each(f) { for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) { const k = j * this.nx + i; f(i / 2 + .25 - this.mx, j / 2 + .25 - this.my, k); } }
   set(k, z, m) { this.H[k] = z; if (m) this.M[k] = matId(m); }
   rect(x0, y0, x1, y1, z, m, o = {}) { this.each((x, y, k) => { if (x > x0 && x < x1 && y > y0 && y < y1) { this.H[k] = typeof z === 'function' ? z(x, y) : z; if (m) this.M[k] = matId(m); if (o.solid !== undefined) this.S[k] = o.solid; if (o.body !== undefined) this.B[k] = o.body; } }); }
   prop(f) { this.props.push(f); }
   col(x, y, r) { const c = { x, y, r }; this.cols.push(c); return c; }
   seg(x0, y0, x1, y1, r = .15) { const c = { x: x0, y: y0, x1, y1, r }; this.cols.push(c); return c; }
   bake() {
-    const m = this.mg, zt = this.ztop * VZ, x0 = floor((-m - this.h - m) * 16), x1 = Math.ceil((this.w + 2 * m) * 16), y0 = floor(-2 * m * 8 - zt), y1 = Math.ceil((this.w + this.h + 2 * m) * 8 + 40);
+    const mx = this.mx, my = this.my, zt = this.ztop * VZ, x0 = floor((-mx - this.Y1) * 16), x1 = Math.ceil((this.X1 + my) * 16), y0 = floor(-(mx + my) * 8 - zt), y1 = Math.ceil((this.X1 + this.Y1) * 8 + 40);
     const T = newTarget(x1 - x0, y1 - y0, true); T.k = new Uint8Array(T.w * T.h); T.kf = 0; T.ox = x0; T.oy = y0; T.z.fill(-60); T.c.fill(this.bg || 0x122a34); T.s.fill(this.bg || 0x122a34); G = T; GS = 1;
     // terrain
     for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) {
-      const k = j * this.nx + i, h = this.H[k]; if (h < -2.9) continue; const mt = MAT[MATK[this.M[k]]], ax = i / 2 - m, ay = j / 2 - m, zp = h * VZ;
+      const k = j * this.nx + i, h = this.H[k]; if (h < -2.9) continue; const mt = MAT[MATK[this.M[k]]], ax = i / 2 - mx, ay = j / 2 - my, zp = h * VZ;
       const sx0 = floor((ax - ay - .5) * 16) - x0, sy0 = floor((ax + ay) * 8 - zp) - y0;
       for (let py = max(0, sy0 - 1); py <= min(T.h - 1, sy0 + 9); py++) for (let px = max(0, sx0 - 1); px <= min(T.w - 1, sx0 + 17); px++) {
-        const u = (py + y0 + .5 + zp) / 8, d = (px + x0 + .5) / 16, X = (u + d) / 2, Y = (u - d) / 2; if (floor((X + m) * 2) !== i || floor((Y + m) * 2) !== j) continue; const q = py * T.w + px; if (zp <= T.z[q]) continue; this.pp(T, q, zp, mt.t, X, Y, h, 0, .866, .5, px, py);
+        const u = (py + y0 + .5 + zp) / 8, d = (px + x0 + .5) / 16, X = (u + d) / 2, Y = (u - d) / 2; if (floor((X + mx) * 2) !== i || floor((Y + my) * 2) !== j) continue; const q = py * T.w + px; if (zp <= T.z[q]) continue; this.pp(T, q, zp, mt.t, X, Y, h, 0, .866, .5, px, py);
       }
       const tn = this.thin && this.thin[k] ? zp - 6 : -1e9, he = i + 1 < this.nx ? this.H[k + 1] : -3, hs = j + 1 < this.ny ? this.H[k + this.nx] : -3;
-      if (he < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, X = ax + .5, Y = X - d; if (floor((Y + m) * 2) !== j) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= he * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, .7071, -.3536, .6124, px, py); } }
-      if (hs < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, Y = ay + .5, X = Y + d; if (floor((X + m) * 2) !== i) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= hs * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, -.7071, -.3536, .6124, px, py); } }
+      if (he < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, X = ax + .5, Y = X - d; if (floor((Y + my) * 2) !== j) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= he * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, .7071, -.3536, .6124, px, py); } }
+      if (hs < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, Y = ay + .5, X = Y + d; if (floor((X + mx) * 2) !== i) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= hs * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, -.7071, -.3536, .6124, px, py); } }
     }
     for (const f of this.props) { T.kf = 0; f(this); } T.kf = 0;
     this.shade(T); this.T = T; T.s = null; T.k = null;
@@ -58,16 +58,16 @@ class Room {
   }
   pp(T, q, zp, fn, X, Y, Z, nr, nu, nc, px, py) { const nd = nr * SV.r + nu * SV.u + nc * SV.c, nz = nu * .866 + nc * .5, d = BAY[(py & 3) << 2 | px & 3] * .9; T.z[q] = zp; T.k[q] = 0; T.c[q] = fn(X, Y, Z, .24 + .74 * max(0, nd) + .06 * nz, d); T.s[q] = mixc(fn(X, Y, Z, .16 + .2 * max(0, nz) + .1 * nc, d), SHTINT, .3); }
   shade(T) { // long dawn shadows + contact darkening
-    const m = this.mg, S = 8, nx = (this.w + 2 * m) * S, ny = (this.h + 2 * m) * S, sh = new Float32Array(nx * ny).fill(-9), c0 = new Float32Array(nx * ny).fill(99), c1 = new Float32Array(nx * ny).fill(-9);
+    const mx = this.mx, my = this.my, S = 8, nx = this.nx * 4, ny = this.ny * 4, sh = new Float32Array(nx * ny).fill(-9), c0 = new Float32Array(nx * ny).fill(99), c1 = new Float32Array(nx * ny).fill(-9);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) sh[j * nx + i] = this.H[(j >> 2) * this.nx + (i >> 2)];
-    const wh = T.w * T.h; for (let i = 0; i < wh; i++) { const zp = T.z[i]; if (zp < -40 || T.k[i]) continue; const u = ((i / T.w | 0) + T.oy + .5 + zp) / 8, d = (i % T.w + T.ox + .5) / 16, a = ((u + d) / 2 + m) * S | 0, b = ((u - d) / 2 + m) * S | 0; if (a < 0 || b < 0 || a >= nx || b >= ny) continue; const k = b * nx + a, z = zp / VZ; if (z > sh[k]) sh[k] = z; }
-    for (const [x, y, z, r] of this.cano) for (let b = max(0, ((y - r + m) * S) | 0); b < min(ny, (y + r + m) * S); b++) for (let a = max(0, ((x - r + m) * S) | 0); a < min(nx, (x + r + m) * S); a++) { const q = hyp(a / S - m - x, b / S - m - y); if (q > r || vn(a * .22, b * .22) > .64) continue; const k = b * nx + a, t = Math.sqrt(r * r - q * q) * .6; c0[k] = min(c0[k], z - t); c1[k] = max(c1[k], z + t); }
+    const wh = T.w * T.h; for (let i = 0; i < wh; i++) { const zp = T.z[i]; if (zp < -40 || T.k[i]) continue; const u = ((i / T.w | 0) + T.oy + .5 + zp) / 8, d = (i % T.w + T.ox + .5) / 16, a = ((u + d) / 2 + mx) * S | 0, b = ((u - d) / 2 + my) * S | 0; if (a < 0 || b < 0 || a >= nx || b >= ny) continue; const k = b * nx + a, z = zp / VZ; if (z > sh[k]) sh[k] = z; }
+    for (const [x, y, z, r] of this.cano) for (let b = max(0, ((y - r + my) * S) | 0); b < min(ny, (y + r + my) * S); b++) for (let a = max(0, ((x - r + mx) * S) | 0); a < min(nx, (x + r + mx) * S); a++) { const q = hyp(a / S - mx - x, b / S - my - y); if (q > r || vn(a * .22, b * .22) > .64) continue; const k = b * nx + a, t = Math.sqrt(r * r - q * q) * .6; c0[k] = min(c0[k], z - t); c1[k] = max(c1[k], z + t); }
     const hl = hyp(SUN[0], SUN[1]), lx = SUN[0] / hl, ly = SUN[1] / hl, sl = SUN[2] / hl, zm = this.ztop;
     for (let py = 0; py < T.h; py++) for (let px = 0; px < T.w; px++) {
       const i = py * T.w + px, zp = T.z[i]; if (zp < -45) continue; const u = (py + T.oy + .5 + zp) / 8, d = (px + T.ox + .5) / 16, X = (u + d) / 2, Y = (u - d) / 2, Z = zp / VZ; let s = 0;
-      if (this.dark && this.dark(X, Y, Z)) s = 1; else { let t = .16 + (BAY[(py & 3) << 2 | px & 3] + .5) * .1; for (let k = 0; k < 40 && !s; k++) { const z = Z + t * sl + .05; if (z > zm) break; const a = (X + lx * t + m) * S | 0, b = (Y + ly * t + m) * S | 0; if (a < 0 || b < 0 || a >= nx || b >= ny) break; const q = b * nx + a; if (sh[q] > z + .02 || (z > c0[q] && z < c1[q] && !T.k[i])) s = 1; t += .1 + k * .012; } }
+      if (this.dark && this.dark(X, Y, Z)) s = 1; else { let t = .16 + (BAY[(py & 3) << 2 | px & 3] + .5) * .1; for (let k = 0; k < 40 && !s; k++) { const z = Z + t * sl + .05; if (z > zm) break; const a = (X + lx * t + mx) * S | 0, b = (Y + ly * t + my) * S | 0; if (a < 0 || b < 0 || a >= nx || b >= ny) break; const q = b * nx + a; if (sh[q] > z + .02 || (z > c0[q] && z < c1[q] && !T.k[i])) s = 1; t += .1 + k * .012; } }
       if (s) T.c[i] = T.s[i];
-      let ao = 0; for (let k = 0; k < 4; k++) { const a = (X + [.3, -.3, .3, -.3][k] + m) * S | 0, b = (Y + [.3, .3, -.3, -.3][k] + m) * S | 0; if (a >= 0 && b >= 0 && a < nx && b < ny && sh[b * nx + a] > Z + .3) ao++; }
+      let ao = 0; for (let k = 0; k < 4; k++) { const a = (X + [.3, -.3, .3, -.3][k] + mx) * S | 0, b = (Y + [.3, .3, -.3, -.3][k] + my) * S | 0; if (a >= 0 && b >= 0 && a < nx && b < ny && sh[b * nx + a] > Z + .3) ao++; }
       if (ao && ao / 4 + BAY[(py & 3) << 2 | px & 3] * .5 > .3) T.c[i] = mulc(T.c[i], .8);
     }
     // still-water mirror image of the scenery

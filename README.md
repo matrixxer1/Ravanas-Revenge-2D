@@ -22,9 +22,11 @@ Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Everything is inside that one 
 | Map and journal | M | Touchpad |
 | Pause | Esc | Options |
 
-The first two baskets teach you to parry and dodge, with time stopped before each step. Press Esc to skip the lesson.
+The first two baskets teach you to parry and dodge, with time stopped before each step. Press Esc to skip the lesson. The game asks first.
 
-Hints, talk and items found all appear in one small box in the top right corner. Close it with X or a click. Talk also closes when you walk away. Options, Large text makes it bigger.
+Hints, items found and talk you start with E appear in one small box in the top right corner. Close it with X or a click. Talk also closes when you walk away. Options, Large text makes it bigger.
+
+Everything people say to each other shows in a small bubble over their heads. The camera stays with you.
 
 Walk over Shells to pick them up. When a creature's guard breaks, stand close and strike to finish it. Each boss has its own finish.
 
@@ -34,13 +36,35 @@ At an oil lamp your ferryman stands in the middle with his eight slots around hi
 
 Gear gets stronger and looks stronger from region to region. Region 1 is plain straw, cloth and iron. Region 2 is red lacquer and gold. Region 3 glows and moves: lightning, signs, fire, rain and a turning halo.
 
-Chests are sealed. A chest opens once every wave of the group guarding it is beaten.
+Press M for a map of the place you are in. It fills in as you walk.
 
-Region 3 has gaps to leap. Some stones come and go with the bell, some fall soon after you land, and some crossings are swept by swinging bells. A fall costs a little health and puts you back on the last ledge, and it never kills you.
+## Fights and difficulty
+
+48 groups of creatures stand in the wide areas: 13 in Region 1, 16 in Region 2 and 19 in Region 3. A group has up to three waves, with three creatures at most in each. When there are three waves, the second has only two.
+
+24 chests are sealed, eight in each region. A chest opens once every wave of the group guarding it is beaten, and it always holds a weapon, a piece of armour or a charm.
+
+| Difficulty | Time to parry | Time for a perfect dodge | Damage you take |
+| --- | --- | --- | --- |
+| Gentle | 0.27 s | 0.23 s | 55% |
+| Steady | 0.17 s | 0.13 s | 70% |
+| Merciless | 0.12 s | 0.08 s | 100% |
+
+## Shells
+
+Tougher creatures pay more. There are three things to spend Shells on:
+
+- **Upgrades** at a lamp: health, stamina and strength, eight levels each. Every level costs more than the last.
+- **Sharpening** at a lamp: every weapon goes up to +5, for 4% more damage a step.
+- **The pedlar**, who stands near six of the lamps. He sells rare charms, a bigger gourd, charts that mark the chests, and whispers about the hidden bosses.
+
+Beating every group once pays for about 85% of it all. Blessed Oil gives one free upgrade. There is one in each region, well hidden.
+
+## Region 3
+
+The rain court is one huge temple, torn into pieces that hang in the air. It has gaps to leap. Some stones come and go with the bell, some fall soon after you land, and some crossings are swept by swinging bells. A fall costs a little health and puts you back on the last ledge, and it never kills you.
 
 Many worshippers in Region 3 are held by red threads. Beat every wave around them and they take off their blindfolds and run.
-
-Press M for a map of the place you are in. It fills in as you walk.
 
 ## Hidden minibosses
 
@@ -68,18 +92,23 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/09f_life.js`, `src/09g_big1.js` | Villagers, their work, animals, and what is hidden in Region 1 |
 | `src/06f_palace.js`, `src/06g_big2.js` | Palace buildings and props, and Region 2 laid out with them |
 | `src/09i_court.js`, `src/09j_big2.js` | Palace people, the mixed animals, and what is hidden in Region 2 |
-| `src/06h_big3.js`, `src/09l_big3.js` | Region 3 laid out, and what is hidden in it |
+| `src/06i_temple.js` | The temple kit: torn floors, painted walls, halls, bell towers, gates, carpets and carvings |
+| `src/06j_big3.js`, `src/09l_big3.js` | Region 3 laid out with it, and what is hidden there |
+| `src/06h_big3.js` | Smaller Region 3 props: altars, vats, mask poles, ropes |
 | `src/09k_faith.js`, `src/09m_dread.js` | The bell worshippers, their threads and animals, and the eyes in the dark |
 | `src/08h_leap.js` | Leaping, timed stones, falling planks, swinging bells and the thread lock |
 | `src/10c_weave.js` | The masked dancer and the Thread Weaver |
 | `src/08g_sun.js` | Mist, sunbeams and mirrors, floating stones, reflections with a will of their own |
+| `src/04d_gear2.js` | The newest weapons and armour, and gear worn in story scenes |
+| `src/07e_bubble.js` | Speech bubbles |
+| `src/09n_trader.js` | The pedlar and what he sells |
 | `src/10b_gear.js` | The lamp screen |
 | `src/08d_finds.js` | Charms, new gear and the map |
 | `src/07d_pop.js` | The pop-up box |
 | `src/08e_waves.js` | Waves, how each creature arrives, and Shells on the ground |
 | `src/08f_rip.js` | The finishing moves |
 | `src/09h_tutor.js` | The parry and dodge lesson |
-| `voice/` | 256 recorded lines and grunts, with their timings |
+| `voice/` | 284 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette and pixel fonts |
 | `build.py` | Joins all of the above into the one HTML file |
 | `tests/` | Robot players that check the game |
@@ -110,6 +139,13 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python ruin.py` | The special items stun each boss at the right moment only |
 | `python reg1.py` | Region 1 start to finish with every side path. Add `1 '{"skip":1}'` for the main road only |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
+| `python bugs16.py` | Sixteen old bugs in saves, charms, lamps, chests and boss scenes stay fixed |
+| `python place.py` | Every group keeps to the wave rules, and every chest is guarded and can be reached |
+| `python chests.py` | Every sealed chest opens from any side, and gives what is inside |
+| `python steps.py` | Region 3: every stone and plank connects with the ground beside it |
+| `python eco.py` | What one full clear pays against everything Shells can buy |
+| `python hid.py C1,C2,C3,C4` | How much of the ground is hidden behind buildings |
+| `python curtain.py` | Dying in the feast fight starts it again from the first wave |
 | `python wake.py` | Worshippers wake up when their group is beaten |
 | `python seal.py` | A sealed chest opens only when its group is beaten |
 | `python lampscr.py` | The lamp screen with far more gear than there is, scrolled by key and wheel |

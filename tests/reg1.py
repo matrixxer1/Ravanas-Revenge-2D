@@ -7,14 +7,14 @@ R="""(diff,seed,opt)=>{ let s=seed; Math.random=()=>{s=(s*16807)%2147483647;retu
  const chest=(x,y,f)=>{const M={cBone:'isle',cHook:'store',cBbell:'kilns',cSpear:'heron',cThread:'east',cHusk:'under',cOil:'pans',reed:'floor'};BOT.fight();g(x,y,2400,1.2);{const c=camps.find(c=>c.id===M[f]);let k=0;const r0=room;while(c&&room===r0&&!campDone(c)&&k++<18&&pl.hp>0){BOT.fight(4000);BOT.st(45);const h=campHome(c);const q=(c.live||[]).concat(foes.filter(f=>c.of.includes(f.id))).find(f=>alive(f));if(q)BOT.go(q.x,q.y,900,2);else if(hyp(pl.x-h[0],pl.y-h[1])>8)BOT.go(h[0],h[1],900,3);}if(c&&!campDone(c))log.push('camp '+c.id+' '+c.n+'/'+c.w.length);g(x,y,2400,1.2);}BOT.fight();g(x,y,2400,1.2);use();if(!S.F[f]){BOT.fight();g(x,y,2400,1.1);use();}need(S.F[f],f);};
  // A1
  g(7,8.5);g(7,5.5);BOT.fight();g(7,3);BOT.fight();
- if(!opt.skip){ chest(-13.4,-21.2,'cBone');for(let i=0;i<4&&!S.F.oA1;i++){g(28.2,1.6,3600,1.1);BOT.fight();use();BOT.fight();}need(S.F.oA1,'oil A1');S.shells=max(S.shells,12);for(let i=0;i<4&&!S.F.cSeed;i++){g(20.4,22.9,4800,1.2);BOT.fight();S.shells=max(S.shells,12);use();BOT.fight();}need(S.F.cSeed,'cSeed');g(7,12,3600); }
+ if(!opt.skip){ chest(-13.4,-21.2,'cBone');S.shells=max(S.shells,12);for(let i=0;i<4&&!S.F.cSeed;i++){g(20.4,22.9,4800,1.2);BOT.fight();S.shells=max(S.shells,12);use();BOT.fight();}need(S.F.cSeed,'cSeed');g(7,12,3600); }
  mk('A1');P(6.6,-32.8);
  // A2
  g(12.4,32.2,3600,.35);rest();
  if(!opt.skip){ chest(-17.8,48.6,'cHook');if(S.F.cHook)S.wep='hook';chest(35.4,53.0,'cBbell');g(12.4,32.2,4800,.35);rest();g(27.5,11.0,4800,.5);BOT.fight();let k=0;while(!S.F.crackA2&&k++<8){pl.yaw=-1.57;inp.ax=[0,0];pl.lock=null;BOT.tap('atk');BOT.st(40);}need(S.F.crackA2,'crack');g(27.5,2.5);BOT.fight(9000);need(S.F.tender,'tender');BOT.st(40);if(card)BOT.tap('use');need(S.sups.includes('still')&&S.sup==='still','still water '+S.sup); }
  g(12.4,32.2,4800,.35);rest();g(9,20);BOT.fight();g(9,11.8);BOT.fight();g(6.2,7.6);inp.held.add('KeyE');BOT.st(75);inp.held.delete('KeyE');BOT.st(420);need(S.F.towerOpen,'tower');mk('A2');P(6,-14);
  // A3
- if(!opt.skip){ g(9.8,48.2,4800,.35);rest();chest(-16.0,25,'cSpear');for(let i=0;i<4&&!S.F.oA3;i++){g(42,17.2,6000,1.1);BOT.fight();use();BOT.fight();}need(S.F.oA3,'oil A3');chest(33.8,-8.6,'cThread');g(29.2,-8.8,2400,.8);use();need(S.F.plank3,'plank3');BOT.st(120); }
+ if(!opt.skip){ g(9.8,48.2,4800,.35);rest();chest(-16.0,25,'cSpear');chest(33.8,-8.6,'cThread');g(29.2,-8.8,2400,.8);use();need(S.F.plank3,'plank3');BOT.st(120); }
  else { for(const [x,y] of [[23.2,24],[23.2,14.7],[14.7,14.7],[14.7,23.2],[6.2,23.2],[6.2,14.7],[6.2,6.2],[6.8,1.2]])g(x,y); BOT.st(90); }
  mk('A3');P(17,-19);
  // A4

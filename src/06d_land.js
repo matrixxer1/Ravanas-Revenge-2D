@@ -4,6 +4,7 @@
 //   {p:[[x,y,z],...], w, m}   a path of half-width w, sloping between its points       walk:0 = scenery only
 const inShape = (s, x, y) => {
   if (s.o) { const [a, b, c, d] = s.o, q = (1 - hyp((x - a) / c, (y - b) / d)) * min(c, d); return q + (s.flat || q < -2.6 || q > 1.2 ? 0 : (fbm(x * .5 + a, y * .5 + b) - .5) * 1.7); }
+  if (s.r && s.b) { const [x0, y0, x1, y1] = s.r, n = (a, k) => { const h = hash(floor(a), s.sd * 5 + k); return h > .70 ? 1 : h > .42 ? .5 : 0; }, a = x - x0, b = y - y0, c = x1 - x, e = y1 - y, B = s.b; let d = min(a - B[0] * n(y, 1), b - B[1] * n(x, 2), c - B[2] * n(y, 3), e - B[3] * n(x, 4)); if (B[2] && B[3]) d = min(d, c + e - 1.6 - (hash(s.sd, 6) > .5 ? 1.2 : 0)); if (B[0] && B[3]) d = min(d, a + e - 1.6); if (B[1] && B[2]) d = min(d, b + c - 1.6); return d; }
   if (s.r) return min(x - s.r[0], s.r[2] - x, y - s.r[1], s.r[3] - y);
   let best = -99; s.zz = s.z; const P = s.p; for (let i = 0; i + 1 < P.length; i++) { const [ax, ay, az] = P[i], [bx, by, bz] = P[i + 1], ux = bx - ax, uy = by - ay, t = clamp(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1), 0, 1), d = s.w - hyp(x - ax - ux * t, y - ay - uy * t); if (d > best) { best = d; if (az !== undefined) s.zz = lerp(az, bz === undefined ? az : bz, t); } } return best + (s.flat || best < -2.6 || best > .6 ? 0 : (fbm(x * .7 + 7, y * .7 + 3) - .5) * .7);
 };

@@ -38,8 +38,8 @@ class Room {
   col(x, y, r) { const c = { x, y, r }; this.cols.push(c); return c; }
   seg(x0, y0, x1, y1, r = .15) { const c = { x: x0, y: y0, x1, y1, r }; this.cols.push(c); return c; }
   bake() {
-    const mx = this.mx, my = this.my, zt = this.ztop * VZ, x0 = floor((-mx - this.Y1) * 16), x1 = Math.ceil((this.X1 + my) * 16), y0 = floor(-(mx + my) * 8 - zt), y1 = Math.ceil((this.X1 + this.Y1) * 8 + 40);
-    const T = newTarget(x1 - x0, y1 - y0, true); T.k = new Uint8Array(T.w * T.h); T.kf = 0; T.ox = x0; T.oy = y0; T.z.fill(-60); T.c.fill(this.bg || 0x122a34); T.s.fill(this.bg || 0x122a34); G = T; GS = 1;
+    const mx = this.mx, my = this.my, zt = this.ztop * VZ, x0 = floor((-mx - this.Y1) * 16), x1 = Math.ceil((this.X1 + my) * 16), y0 = floor(-(mx + my) * 8 - zt), y1 = Math.ceil((this.X1 + this.Y1) * 8 + (this.deep ? 190 : 40)), low = this.deep ? -14 : -3;
+    const T = newTarget(x1 - x0, y1 - y0, true); T.k = new Uint8Array(T.w * T.h); T.kf = 0; T.ox = x0; T.oy = y0; T.z.fill(this.deep ? -1e4 : -60); T.c.fill(this.bg || 0x122a34); T.s.fill(this.bg || 0x122a34); G = T; GS = 1;
     // terrain
     for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) {
       const k = j * this.nx + i, h = this.H[k]; if (h < -2.9) continue; const mt = MAT[MATK[this.M[k]]], ax = i / 2 - mx, ay = j / 2 - my, zp = h * VZ;
@@ -47,11 +47,12 @@ class Room {
       for (let py = max(0, sy0 - 1); py <= min(T.h - 1, sy0 + 9); py++) for (let px = max(0, sx0 - 1); px <= min(T.w - 1, sx0 + 17); px++) {
         const u = (py + y0 + .5 + zp) / 8, d = (px + x0 + .5) / 16, X = (u + d) / 2, Y = (u - d) / 2; if (floor((X + mx) * 2) !== i || floor((Y + my) * 2) !== j) continue; const q = py * T.w + px; if (zp <= T.z[q]) continue; this.pp(T, q, zp, mt.t, X, Y, h, 0, .866, .5, px, py);
       }
-      const tn = this.thin && this.thin[k] ? zp - 6 : -1e9, he = i + 1 < this.nx ? this.H[k + 1] : -3, hs = j + 1 < this.ny ? this.H[k + this.nx] : -3;
+      const tn = this.thin && this.thin[k] ? zp - 6 : this.deep ? this.deep[k] * VZ : -1e9, he0 = i + 1 < this.nx ? this.H[k + 1] : -3, hs0 = j + 1 < this.ny ? this.H[k + this.nx] : -3, he = he0 < -2.9 ? low : he0, hs = hs0 < -2.9 ? low : hs0;
       if (he < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, X = ax + .5, Y = X - d; if (floor((Y + my) * 2) !== j) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= he * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, .7071, -.3536, .6124, px, py); } }
       if (hs < h) for (let px = max(0, sx0); px < min(T.w, sx0 + 18); px++) { const d = (px + x0 + .5) / 16, Y = ay + .5, X = Y + d; if (floor((X + mx) * 2) !== i) continue; const g = (X + Y) * 8; for (let py = max(0, floor(g - zp - y0)); py < T.h; py++) { const z = g - (py + y0 + .5); if (z > zp) continue; if (z <= hs * VZ || z < tn) break; const q = py * T.w + px; if (z <= T.z[q]) continue; this.pp(T, q, z, mt.s, X, Y, z / VZ, -.7071, -.3536, .6124, px, py); } }
     }
     for (const f of this.props) { T.kf = 0; f(this); } T.kf = 0;
+    if (this.deep) for (let i = 0; i < T.z.length; i++) { const z = T.z[i]; T.z[i] = z < -9000 ? -60 : z < -48 ? -48 : z; }
     this.shade(T); this.T = T; T.s = null; T.k = null;
     for (const r of this.roofs) { const b = r.b, X0 = floor((b[0] - b[3]) * 16) - 8, X1 = Math.ceil((b[2] - b[1]) * 16) + 8, Y0 = floor((b[0] + b[1]) * 8 - b[4] * VZ) - 8, Y1 = Math.ceil((b[2] + b[3]) * 8) + 8, t = newTarget(X1 - X0, Y1 - Y0, true); t.ox = X0; t.oy = Y0; G = t; r.draw(this); t.s = null; r.T = t; r.a = 1; }
     G = TMP;

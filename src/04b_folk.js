@@ -82,5 +82,5 @@ function ferryModel(P, len = 5.6, wd = 1.5) { const n = 12, w = t => wd / 2 * Ma
 // ---- a person on stage
 const ACT_ = { sahan: 1 };
 function drawPerson(a, x, y, z, yaw, ps, tk) { // builds the model of any cast member at a point (for the stage and for portraits)
-  const P = loc(x, y, z, yaw); if (a.m === 'sahan') { const o = { wep: a.wep || 'knife', arm: 'boat', rings: a.rings || 0, sash: a.sash, hide: a.hide, glow: a.glow, talk: tk, step: a.step }; heroModel(P, ps, o); return o; }
+  const P = loc(x, y, z, yaw); if (a.m === 'sahan') { const o = { wep: a.wep || S.wep, arm: a.arm || S.arm, rings: a.rings || 0, sash: a.sash, hide: a.hide, glow: a.glow, talk: tk, step: a.step }; heroModel(P, ps, o); return o; }
   if (a.m === 'ox') { MOD.ox(P, a.a); return a.a; } const o = Object.assign({}, FOLK[a.m], { talk: tk, sway: a.sway, lift: a.lift, look: a.look }, a.o || {}); folkModel(P, ps, o); if (a.bellD) greatBell(o.rh, P.d(...a.bellD()), .37); return o; }

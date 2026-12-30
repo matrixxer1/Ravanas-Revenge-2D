@@ -1,5 +1,5 @@
 // ===== the mask dancer, and the one who holds the strings =====
-Object.assign(FT, { dancer: { n: 'Mask Dancer', hp: 70, p: 48, r: .36, sp: 2.15, pay: 12, see: 9, col: [0xe8483c, 0xffd76a, 0xf8f0dc] }, weaver: { n: 'The Thread Weaver', hp: 470, p: 145, r: .60, sp: 1.55, pay: 120, see: 11, elite: 1, col: [0xff4030, 0xffd76a, 0xf8f0dc] } });
+Object.assign(FT, { dancer: { n: 'Mask Dancer', hp: 70, p: 48, r: .36, sp: 2.15, pay: 20, see: 9, col: [0xe8483c, 0xffd76a, 0xf8f0dc] }, weaver: { n: 'The Thread Weaver', hp: 470, p: 145, r: .60, sp: 1.55, pay: 160, see: 11, elite: 1, col: [0xff4030, 0xffd76a, 0xf8f0dc] } });
 Object.assign(TELLN, { dancer: 'Two blades scrape together', weaver: 'The threads pull tight' }); Object.assign(HTS, { dancer: 2.4, weaver: 3.9 });
 Object.assign(FOLK, { dnc: { skin: C.ash, wrap: C.crim, blouse: C.crim, sleeve: C.crim, trim: C.gold, hair: C.lac, tallm: 1, crownk: .42, hem: .55 }, wev: { skin: C.ash, wrap: C.crim, blouse: C.crim, sleeve: C.crim, trim: C.white, hair: C.lac, tallm: 1, crownk: 1.25, hem: .5 } });
 FOLK.weaver = FOLK.wev; FOLK.dancer = FOLK.dnc;

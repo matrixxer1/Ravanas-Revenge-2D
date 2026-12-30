@@ -21,6 +21,10 @@ Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Everything is inside that one 
 | Journal | M | |
 | Pause | Esc | Options |
 
+Story lines wait for you: press E, click, or press Cross to go on. The first press shows the whole line, the next one moves on. Under Pause, Options you can set Dialogue to move by itself, and Text speed to Slow, Normal or Instant.
+
+At an oil lamp you see your ferryman beside everything you own. Move the cursor to try something on, press E to equip it.
+
 Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, "I'm stuck".
 
 ## What is in here
@@ -29,6 +33,7 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | --- | --- |
 | `Ravanas_Revenge_2D.html` | The finished game |
 | `src/` | The game code, joined in file-name order |
+| `src/07b_icons.js` | Every icon, drawn in code: weapons, armour, supers, items, notes, places |
 | `voice/` | 143 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette and pixel fonts |
 | `build.py` | Joins all of the above into the one HTML file |
@@ -49,6 +54,8 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python traps.py` | Every area: no spot you can enter but not leave |
 | `python fuzz.py` | A careless player: never off the ground, only portals change area |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
+| `python nav.py` | The lamp screen with keyboard, mouse and controller |
+| `python man.py` | Every story scene, moving on by click and by itself |
 | `python whole.py` | The whole game, first lamp to ending, on three difficulties |
 | `python wins.py ox,kite,mother,king` | How often the robot beats each boss |
 

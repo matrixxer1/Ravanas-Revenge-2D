@@ -18,7 +18,7 @@ window.BOT={log:[],
   if(R.surge||f.st==='surge')return; if(f.type==='ox'&&f.st==='charge'){return;}
   const reach=1.35; if(d>reach){ const [a,b]=near(f,pl.x,pl.y); const p=this.path(a,b,f.r+1.2); if(p.ok&&p.pts.length>2)this.steer(...p.pts[1]); else this.steer(a,b); return; } if(pl.st>30&&allows('atk')&&!pl.buf)this.tap(f.st==='rec'&&pl.st>70&&!pl.act&&f.type!=='crawler'?'heavy':'atk'); },
  go(x,y,maxT=2400,near=.55){ let t=0; const r0=room; while(t<maxT&&mode==='play'&&room===r0){ if(foes.some(f=>alive(f)&&!['idle','sleep','home'].includes(f.st)&&dTo(f)<(f.def.sp?7:3.2)&&lvl(f))){ if(!this.fight()) return 'fight '+pl.hp; } if(hyp(pl.x-x,pl.y-y)<near){inp.ax=[0,0];return 'ok';} const p=this.path(x,y,near*.9); if(!p.ok){inp.ax=[0,0];return 'nopath best '+p.best.toFixed(2)+' at '+pl.x.toFixed(1)+','+pl.y.toFixed(1);} const q=p.pts[Math.min(1,p.pts.length-1)]; for(let k=0;k<4;k++){this.steer(...q);step();t++;} } inp.ax=[0,0]; return mode==='play'&&room===r0?'timeout '+pl.x.toFixed(1)+','+pl.y.toFixed(1):'left:'+mode+':'+(load?load.to:room); },
- use(){ inp.ax=[0,0]; this.st(12); this.tap('use'); this.st(60); },
+ use(){ inp.ax=[0,0]; this.st(12); if(card&&card.k==='item'){this.st(24);this.tap('use');this.st(2);} this.tap('use'); this.st(60); },
  portal(x,y){ const r0=room,a=this.go(x,y,2400,.5); let n=0; while(room===r0&&mode==='play'&&n++<60)step(); return a+' waited '+n+' -> '+(load?load.to:mode)+' | '+this.settle(); },
  settle(){ let n=0; while(mode!=='play'&&n++<4000){ if(mode==='cine')endCine(); step(); } while(MENU.length)closeMenu(); this.st(20); return room+' '+mode; },
 };

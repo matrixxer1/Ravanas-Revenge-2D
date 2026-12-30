@@ -18,8 +18,15 @@ Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Everything is inside that one 
 | Drink | R | Square |
 | Interact | E | Triangle or Cross |
 | Lock on / next target | Tab / F | R3 |
-| Map and journal | M | |
+| Close a pop-up | X, or click it | D-pad left |
+| Map and journal | M | Touchpad |
 | Pause | Esc | Options |
+
+The first two baskets teach you to parry and dodge, with time stopped before each step. Press Esc to skip the lesson.
+
+Hints, talk and items found all appear in one small box in the top right corner. Close it with X or a click. Talk also closes when you walk away. Options, Large text makes it bigger.
+
+Walk over Shells to pick them up. When a creature's guard breaks, stand close and strike to finish it. Each boss has its own finish.
 
 Story lines wait for you: press E, click, or press Cross to go on. The first press shows the whole line, the next one moves on. Under Pause, Options you can set Dialogue to move by itself, and Text speed to Slow, Normal or Instant.
 
@@ -51,7 +58,11 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/06d_land.js`, `src/06e_big1.js` | The kit for wide areas, and Region 1 laid out with it |
 | `src/09f_life.js`, `src/09g_big1.js` | Villagers, their work, animals, and what is hidden in Region 1 |
 | `src/08d_finds.js` | Charms, new gear and the map |
-| `voice/` | 177 recorded lines and grunts, with their timings |
+| `src/07d_pop.js` | The pop-up box |
+| `src/08e_waves.js` | Waves, how each creature arrives, and Shells on the ground |
+| `src/08f_rip.js` | The finishing moves |
+| `src/09h_tutor.js` | The parry and dodge lesson |
+| `voice/` | 182 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette and pixel fonts |
 | `build.py` | Joins all of the above into the one HTML file |
 | `tests/` | Robot players that check the game |
@@ -72,6 +83,12 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python fuzz.py` | A careless player: never off the ground, only portals change area |
 | `python reach.py` | Every item, exit and creature in the wide areas can be reached |
 | `python folk.py` | Every villager talks, and takes cover from danger |
+| `python people.py` | Villagers and animals are there however you arrive |
+| `python tut.py` | The parry and dodge lesson, start to finish |
+| `python enter.py` | How easily you can walk into each side entrance |
+| `python apart.py` | Creatures and waves have room, and keep away from people |
+| `python killrip.py` | A finishing move that kills a boss leads on to the right scene |
+| `python popt.py 1440 810` | The pop-up box with a real mouse and keyboard |
 | `python ruin.py` | The special items stun each boss at the right moment only |
 | `python reg1.py` | Region 1 start to finish with every side path. Add `1 '{"skip":1}'` for the main road only |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |

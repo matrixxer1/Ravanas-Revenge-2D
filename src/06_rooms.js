@@ -119,7 +119,7 @@ const GEO = {
     R.rect(2.5, 2.5, 3, 16.5, f + 3, 'weave'); R.rect(2.5, 2.5, 13, 3, f + 3, 'weave'); R.rect(3, 16, 13, 16.5, f + .55, 'weave'); R.rect(12.5, 3, 13, 16.5, f + .55, 'weave');
     R.rect(6.5, 16, 8.5, 16.5, f, 'plankx'); R.rect(12.5, 5.5, 13, 7.5, f, 'plank'); R.rect(3, 9, 13, 9.5, f + .95, 'weave'); R.rect(8, 9, 10, 9.5, f, 'plankx');
     // loft on the north side
-    R.rect(3, 3, 5.6, 8.9, f + 2.05, 'plankx'); R.rect(5.6, 3, 5.7, 8.9, f + 2.05, 'plank');
+    R.rect(3, 3, 5.6, 8.9, f + 2.05, 'plankx'); R.rect(5.6, 3, 5.7, 8.9, f + 2.05, 'plank'); R.rect(4, 2.5, 5.5, 3, f + 2.05, 'plankx'); // an opening in the east wall, where the ladder goes over
     // steps down to the basin road
     for (let k = 0; k < 5; k++) R.rect(14.6 + k * .5, 6, 15.1 + k * .5, 8, f - (k + 1) * .24, 'plank');
     R.dark = (X, Y, Z) => X > 2.8 && X < 12.8 && Y > 2.8 && Y < 16.3 && Z < f + 2.4 && Z > f - .1 && !(F.shutter ? (X > 6.2 && X < 9.4 && Y > 3.4 && Y < 7) : 0) && !(X > 9.8 && X < 11.6 && Y > 11 && Y < 12.6);

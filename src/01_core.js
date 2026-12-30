@@ -93,7 +93,7 @@ function begin(x, y, z, gs = 1) { // start a character model centred on a world 
   G.x0 = G.w; G.y0 = G.h; G.x1 = 0; G.y1 = 0; GS = gs; G.ax = (x - y) * 16; G.ay = (x + y) * 8 - z * VZ; G.ox = G.ax * gs - 180; G.oy = G.ay * gs - 205; G.zo = z * VZ * (1 - gs);
 }
 const bb = (a, b, c, d) => { if (a < G.x0) G.x0 = a; if (b < G.y0) G.y0 = b; if (c > G.x1) G.x1 = c; if (d > G.y1) G.y1 = d; };
-const pick = (ramp, v, d) => { const n = ramp.length - 1; let i = Math.round(v * n + d); return ramp[i < 0 ? 0 : i > n ? n : i]; };
+const pick = (ramp, v, d) => { const n = ramp.length - 1; let i = Math.round(v * n + (d || 0)); return ramp[i < 0 ? 0 : i > n ? n : i]; };
 const SHTINT = 0x241c4a;
 // write one lit pixel
 function put(i, zp, ramp, nr, nu, nc, px, py, mf, lx, ly, lz) {
@@ -196,7 +196,7 @@ function comp(o = {}) {
         if (tint) c = mixc(c, tc, tint); if (fl) c = mixc(c, fc, fl); zz = z + zo;
         if (zz + 1.5 < DZ[f]) c = o.sil && !(i + j & 1) ? -2 - mixc(o.sil, c, .35) : -1; else if (RL !== null && zz > RL && !o.noref) reflOf(X, Y, zz, RL, c); } }
     else if (!gh) { const a = T.z[k - 1], b = T.z[k + 1], e = T.z[k - w], d = T.z[k + w], m = max(a, b, e, d); if (m > -999 && !(dis && hash(i, j) < dis + .2)) { zz = m - 1 + zo; if (zz >= DZ[f] - 1.5) c = fl > .5 ? fc : out; else if (o.sil && !(i + j & 1)) c = -2 - mixc(o.sil, INK, .5); } }
-    if (c === -1) { if (!wld) AB[A] = 0; continue; }
+    if (c === -1) { if (!wld) AB[A] = 0; continue; } if (impN && !wld) { AB[A] = lut(impN > 3 ? o.hero ? 0xb0202c : 0x1a0812 : o.hero ? 0xffd76a : 0xffffff); if (zz > EZ[f]) EZ[f] = zz; continue; }
     if (c < -1) { c = -2 - c; if (wld) FC[f] = c; else AB[A] = lutG(c); continue; }
     if (wld) { FC[f] = c; if (zz > FZ[f]) FZ[f] = zz; } else { if (zz > EZ[f]) EZ[f] = zz; if (zz < wl) { const dm = (wl - zz) / VZ; c = dm < .06 ? mixc(c, 0xf4f4e4, .6) : mixc(c, 0x22706e, min(.86, .42 + dm * .9)); } LK = 0; if (ELS.length) c = litc(c, X, Y, zz); AB[A] = o.nog ? lut(c) : WARM && LK > 0 ? lut(mixc(gradeC(c), c, min(1, LK * 1.15))) : lutG(c); }
   } }

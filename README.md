@@ -42,6 +42,8 @@ Press M for a map of the place you are in. It fills in as you walk.
 
 48 groups of creatures stand in the wide areas: 13 in Region 1, 16 in Region 2 and 19 in Region 3. A group has up to three waves, with three creatures at most in each. When there are three waves, the second has only two.
 
+Region 3 is tougher. In each of its four wide areas, one group has four waves, and two other groups send four creatures in their third wave.
+
 24 chests are sealed, eight in each region. A chest opens once every wave of the group guarding it is beaten, and it always holds a weapon, a piece of armour or a charm.
 
 | Difficulty | Time to parry | Time for a perfect dodge | Damage you take |
@@ -141,6 +143,7 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
 | `python bugs16.py` | Sixteen old bugs in saves, charms, lamps, chests and boss scenes stay fixed |
 | `python place.py` | Every group keeps to the wave rules, and every chest is guarded and can be reached |
+| `python waves.py` | Region 3: every wave of every group arrives complete |
 | `python chests.py` | Every sealed chest opens from any side, and gives what is inside |
 | `python steps.py` | Region 3: every stone and plank connects with the ground beside it |
 | `python eco.py` | What one full clear pays against everything Shells can buy |

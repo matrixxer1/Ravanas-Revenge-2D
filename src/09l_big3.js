@@ -9,9 +9,9 @@ const R3 = {
       foe('walker', 33.0, -17.4, 'n7', { st: 'sleep', wakeIf: () => pl.y < -15 && pl.y > -30, yaw: 1.57, leash: 7 }); foe('dancer', 36.6, -19.4, 'n8', { st: 'sleep', wakeIf: () => pl.y < -15 && pl.y > -30, yaw: 1.57, leash: 7 }); foe('hbell', 30.6, -20.0, 'n9', { st: 'sleep', wakeIf: () => pl.y < -15 && pl.y > -30, yaw: 1.2, leash: 7 });
       foe('hound', 55.4, -1.6, 'n10', { yaw: 1.57, leash: 8 }); foe('hound', 60.0, -2.6, 'n11', { yaw: 1.57, leash: 8 }); foe('dancer', 57.6, -5.4, 'n12', { yaw: 1.57, leash: 8 });
       foe('bat', 22.0, 54.6, 'n13', { leash: 7 }); foe('walker', 25.4, 53.0, 'n14', { yaw: -1.57, leash: 7 }); });
-    camp('pil', ['n1', 'n2', 'n3'], [[['walker', 22.4, 30.8], ['hound', 27.4, 36.0]], [['dancer', 26.0, 33.0], ['hbell', 22.6, 36.4], ['bat', 25, 30.6]]], { leash: 9, far: 13 });
-    camp('bell', ['n4', 'n5', 'n6b'], [[['hbell', 30.4, 3.4], ['walker', 37.4, 6.4]], [['dancer', 30.0, 5.6], ['dancer', 39.6, 5.4], ['hbell', 34.8, 7.2]]], { leash: 11, far: 14 });
-    camp('far', ['n7', 'n8', 'n9'], [[['hbell', 32.0, -20.4], ['hound', 37.6, -18.2]], [['dancer', 31.4, -18.4], ['dancer', 36.8, -19.8], ['bat', 34, -18]]], { leash: 8, far: 12 });
+    camp('pil', ['n1', 'n2', 'n3'], [[['walker', 22.4, 30.8], ['hound', 27.4, 36.0]], [['dancer', 26.0, 33.0], ['hbell', 22.6, 36.4], ['bat', 25, 30.6], ['walker', 28.8, 35.0]]], { leash: 9, far: 13 });
+    camp('bell', ['n4', 'n5', 'n6b'], [[['hbell', 30.4, 3.4], ['walker', 37.4, 6.4]], [['dancer', 30.0, 5.6], ['dancer', 39.6, 5.4], ['hbell', 34.8, 7.2], ['hound', 32.4, 4.6]]], { leash: 11, far: 14 });
+    camp('far', ['n7', 'n8', 'n9'], [[['hbell', 32.0, -20.4], ['hound', 37.6, -18.2]], [['dancer', 31.4, -18.4], ['dancer', 36.8, -19.8], ['bat', 34, -18]], [['dancer', 30.4, -18.0], ['walker', 34.0, -19.6], ['dancer', 37.8, -17.4]]], { leash: 8, far: 12 });
     camp('loft', ['n10', 'n11', 'n12'], [[['walker', 54.0, -3.6], ['bat', 58, -4]], [['hbell', 57.6, -3.4], ['dancer', 55.4, -2.6], ['hound', 60.8, -3.4]]], { leash: 9, far: 13 });
     camp('rest', ['n13', 'n14'], [[['hbell', 21.0, 52.8], ['hound', 26.6, 54.6]], [['dancer', 24.0, 55.6], ['bat', 22, 52], ['walker', 27.4, 53.0]]], { leash: 7, far: 11 });
     // held at worship
@@ -41,10 +41,10 @@ const R3 = {
       foe('bat', -10.0, -1.6, 'n7', { leash: 7 }); foe('walker', -18.6, -1.2, 'n8', { yaw: .6, leash: 7 }); foe('dancer', -6.0, -9.4, 'n9', { yaw: 1.57, leash: 6 });
       foe('dancer', 12.0, 39.6, 'n10', { yaw: -1.2, leash: 9 }); foe('hound', 9.0, 36.6, 'n11', { leash: 9 }); foe('hbell', 16.0, 39.6, 'n12', { yaw: -1.2, leash: 8 }); });
     camp('cave', ['h1'], [[['hound', 20, 24.4], ['walker', 20, 26.8]], [['bat', 20, 25], ['dancer', 20, 28], ['walker', 20.4, 26]]], { leash: 6, far: 12 }); 
-    camp('gal', ['n1', 'n2', 'n3'], [[['hbell', 38.6, 2.2], ['bat', 36, 3]], [['dancer', 40.6, 4.4], ['walker', 35.4, 4.0], ['hound', 38.6, 5.4]]], { leash: 9, far: 13 });
-    camp('nave', ['n4', 'n6', 'n6b'], [[['hound', -13, 23.2], ['walker', -10.0, 17.2]], [['dancer', -9.6, 20.4], ['dancer', -18.6, 20.2], ['hbell', -17.8, 17.2]]], { leash: 11, far: 14 });
+    camp('gal', ['n1', 'n2', 'n3'], [[['hbell', 38.6, 2.2], ['bat', 36, 3]], [['dancer', 40.6, 4.4], ['walker', 35.4, 4.0], ['hound', 38.6, 5.4], ['bat', 42.4, 1.6]]], { leash: 9, far: 13 });
+    camp('nave', ['n4', 'n6', 'n6b'], [[['hound', -13, 23.2], ['walker', -10.0, 17.2]], [['dancer', -9.6, 20.4], ['dancer', -18.6, 20.2], ['hbell', -17.8, 17.2]], [['dancer', -13.6, 22.4], ['hound', -8.6, 17.4], ['dancer', -19.6, 16.6]]], { leash: 11, far: 14 });
     camp('well', ['n7', 'n8', 'n9'], [[['hound', -21.6, -2.6], ['bat', -8, -3]], [['dancer', -12.6, -1.2], ['walker', -9.0, -2.4], ['hbell', -17.4, -1.4]]], { leash: 8, far: 13 });
-    camp('hall', ['n10', 'n11', 'n12'], [[['walker', 14.4, 41.0], ['bat', 11, 38]], [['dancer', 12.6, 41.0], ['hound', 16.6, 41.2], ['hbell', 10.4, 39.6]]], { leash: 9, far: 13 });
+    camp('hall', ['n10', 'n11', 'n12'], [[['walker', 14.4, 41.0], ['bat', 11, 38]], [['dancer', 12.6, 41.0], ['hound', 16.6, 41.2], ['hbell', 10.4, 39.6], ['walker', 17.4, 38.0]]], { leash: 9, far: 13 });
     flock('nave', 'nave', [[-5, 17], [-1.6, 17]], [['rring', -14.4, 14.6, -1.3, 'ringb'], ['rringw', -12.6, 14.8, -1.8, 'ringb'], ['rring', -16.0, 15.2, -1.0, 'sway'], ['rpilw', -15.4, 17.2, -1.4, 'chantk'], ['rpil', -13.6, 17.2, -1.6, 'chantk'], ['rpily', -11.8, 16.8, -1.8, 'chantk'], ['rpilw', -16.6, 18.8, -1.3, 'chantk'], ['rringw', -14.6, 19.0, -1.5, 'sway']]);
     flock('hall', 'hall', [[18.4, 33.4], [19.6, 28]], [['rringw', 12.4, 34.4, -1.2, 'ringb'], ['rring', 14.2, 34.4, -1.9, 'sway'], ['rpil', 11.6, 36.0, -1.2, 'chantk'], ['rpilw', 15.0, 35.6, -2.0, 'chantk']]);
     faithful('rpil', 35.4, 18.0, .4, 'chantk'); faithful('rpilw', 34.4, 21.2, .2, 'air', { say: ['hr3'] }); faithful('rring', 32.8, 17.6, .6, 'ringb', { say: ['hr1'], lead: 1 }); faithful('rpily', 38.0, 25.2, -1.6, 'laugh'); faithful('rpilw', 42.6, 17.4, 2.6, 'rockbow', { say: ['hp2'] });
@@ -61,9 +61,9 @@ const R3 = {
     addFoes(() => { foe('hound', 36.0, 32.4, 'n1', { yaw: 1.57, leash: 9 }); foe('dancer', 40.6, 31.0, 'n2', { yaw: 1.57, leash: 9 }); foe('bat', 42.0, 33.0, 'n3', { leash: 9 });
       foe('dancer', -11.4, 8.0, 'n4', { yaw: 0, leash: 10 }); foe('dancer', -11.4, 12.6, 'n5', { yaw: 0, leash: 10 }); foe('hbell', -19.0, 12.6, 'n6b', { yaw: 0, leash: 8 });
       foe('walker', 46.6, 8.4, 'n7', { st: 'sleep', wakeIf: () => pl.x > 41.4 && pl.y < 18, yaw: 2.6, leash: 7 }); foe('bat', 49.6, 10.6, 'n8', { st: 'sleep', wakeIf: () => pl.x > 41.4 && pl.y < 18, leash: 7 }); if (!F().weaver) { const w = foe('weaver', -15, -13.0, 'wv', { yaw: 1.57, leash: 13, st: 'sleep', veil: 'crackC3', hide: F().crackC3 ? 0 : 1, wakeIf: () => pl.y < -5.4 && pl.x < -5 }); if (w) w.onDie = () => { F().weaver = 1; give('weps', 'needle'); tell('weaver', 'wv4', { now: 1 }); for (const f of foes) if (/^wvp/.test(f.id || '') && !f.dead) killFoe(f); later(220, () => tell('sahan', 's39')); save(); }; } });
-    camp('loom', ['w1', 'w2'], [[['hbell', 13.4, 10.4], ['bat', 13, 8]], [['dancer', 13.4, 5.0], ['walker', 13.0, 13.4], ['hound', 14.8, 10.4]]], { leash: 10, far: 13 });
-    camp('cloth', ['n1', 'n2', 'n3'], [[['walker', 37.8, 34.4], ['hbell', 41.6, 31.4]], [['dancer', 40.4, 33.4], ['dancer', 35.6, 33.6], ['bat', 40, 32]]], { leash: 10, far: 13 });
-    camp('pup', ['n4', 'n5', 'n6b'], [[['walker', -10.4, 10.2], ['hound', -14, 14.4]], [['dancer', -10.6, 7.4], ['dancer', -10.6, 13.0], ['walker', -19.4, 9.6]]], { leash: 11, far: 14 });
+    camp('loom', ['w1', 'w2'], [[['hbell', 13.4, 10.4], ['bat', 13, 8]], [['dancer', 13.4, 5.0], ['walker', 13.0, 13.4], ['hound', 14.8, 10.4], ['bat', 12.4, 9.0]]], { leash: 10, far: 13 });
+    camp('cloth', ['n1', 'n2', 'n3'], [[['walker', 37.8, 34.4], ['hbell', 41.6, 31.4]], [['dancer', 40.4, 33.4], ['dancer', 35.6, 33.6], ['bat', 40, 32], ['hound', 38.0, 35.6]]], { leash: 10, far: 13 });
+    camp('pup', ['n4', 'n5', 'n6b'], [[['walker', -10.4, 10.2], ['hound', -14, 14.4]], [['dancer', -10.6, 7.4], ['dancer', -10.6, 13.0], ['walker', -19.4, 9.6]], [['dancer', -9.8, 10.2], ['hound', -14.4, 6.2], ['dancer', -14.6, 14.6]]], { leash: 11, far: 14 });
     camp('torn', ['n7', 'n8'], [[['dancer', 47.4, 11.0], ['hound', 49.0, 8.4]], [['walker', 45.8, 9.8], ['hbell', 49.0, 9.4], ['bat', 48, 8]]], { leash: 7, far: 11 });
     flock('cloth', 'cloth', [[34, 38.4], [30.4, 42.4], [27, 45]], [['rpilw', 38.8, 28.6, 1.6, 'chantk'], ['rpily', 40.6, 28.4, 1.8, 'chantk'], ['rpil', 43.4, 31.6, 2.8, 'sway']]);
     flock('pup', 'pup', [[-6, 9.7], [-2, 9.7], [2.4, 9.7]], [['rringw', -16.8, 9.6, 0, 'sway'], ['rring', -15.2, 8.2, .3, 'sway'], ['rpilw', -13.6, 9.6, 0, 'sway'], ['rpily', -15.2, 11.2, -.3, 'sway'], ['rpil', -17.0, 11.8, -.2, 'sway'], ['rmakw', -13.4, 11.6, -.2, 'sway'], ['rpily', -17.2, 7.6, .3, 'sway']]);
@@ -87,9 +87,9 @@ const R3 = {
       foe('dancer', 16.2, 35.0, 'n5', { yaw: 0, leash: 10 }); foe('dancer', 16.2, 39.0, 'n6', { yaw: 0, leash: 10 }); foe('hbell', 12.8, 40.6, 'n7', { yaw: 0, leash: 9 }); 
       foe('walker', 40.6, -2.4, 'n9', { yaw: 1.2, leash: 10 }); foe('eel', 34.4, -3.2, 'n10', { yaw: 1.2 }); foe('hbell', 43.6, -4.4, 'n11', { yaw: 1.2, leash: 8 });
       foe('dancer', 62.0, -11.0, 'n12', { st: 'sleep', wakeIf: () => pl.x > 59.2 && pl.y < -6, yaw: 2.8, leash: 5 }); foe('bat', 62.6, -13.6, 'n13', { st: 'sleep', wakeIf: () => pl.x > 59.2 && pl.y < -6, leash: 5 }); });
-    camp('grave', ['n2', 'n3', 'n4'], [[['walker', 39.8, 35.4], ['hbell', 34.6, 38.0]], [['dancer', 40.4, 41.4], ['eel', 36.4, 42.0], ['hound', 41.4, 38.0]]], { leash: 10, far: 13 });
-    camp('choir', ['n5', 'n6', 'n7'], [[['walker', 18.0, 38.0], ['hound', 10.6, 42.4]], [['dancer', 17.6, 34.0], ['dancer', 17.8, 40.4], ['hbell', 18.2, 36.0]]], { leash: 12, far: 15 });
-    camp('cast', ['n9', 'n10', 'n11'], [[['walker', 36.6, -2.4], ['hound', 42.0, -2.2]], [['dancer', 36.4, -1.8], ['dancer', 43.0, -2.8], ['eel', 45.0, -3.6]]], { leash: 10, far: 13 });
+    camp('grave', ['n2', 'n3', 'n4'], [[['walker', 39.8, 35.4], ['hbell', 34.6, 38.0]], [['dancer', 40.4, 41.4], ['eel', 36.4, 42.0], ['hound', 41.4, 38.0], ['walker', 37.0, 36.2]]], { leash: 10, far: 13 });
+    camp('choir', ['n5', 'n6', 'n7'], [[['walker', 18.0, 38.0], ['hound', 10.6, 42.4]], [['dancer', 17.6, 34.0], ['dancer', 17.8, 40.4], ['hbell', 18.2, 36.0]], [['dancer', 18.8, 34.8], ['walker', 18.8, 39.4], ['dancer', 12.6, 42.6]]], { leash: 12, far: 15 });
+    camp('cast', ['n9', 'n10', 'n11'], [[['walker', 36.6, -2.4], ['hound', 42.0, -2.2]], [['dancer', 36.4, -1.8], ['dancer', 43.0, -2.8], ['eel', 45.0, -3.6], ['hound', 39.6, -.6]]], { leash: 10, far: 13 });
     camp('ledge', ['n12', 'n13'], [[['walker', 62.6, -12.6], ['bat', 63, -10]], [['dancer', 61.6, -11.4], ['hbell', 64.6, -11.6], ['bat', 63, -13]]], { leash: 5, far: 9 });
     flock('choir', 'choir', [[22, 37.6], [27.6, 38.4], [33, 38.6]], [['rring', 13.8, 34.6, 2.4, 'ringb'], ['rringw', 14.8, 36.6, 2.9, 'ringb'], ['rring', 14.0, 38.4, -2.6, 'ringb'], ['rringw', 12.2, 39.0, -1.6, 'sway'], ['rring', 10.4, 38.2, -.8, 'sway'], ['rringw', 10.0, 36.0, .2, 'sway'], ['rpilw', 11.4, 34.2, 1.2, 'chantk'], ['rpil', 16.2, 36.8, 3.0, 'chantk']]);
     flock('cast', 'cast', [[43, 2.4], [45.6, 10], [46.6, 16]], [['rmak', 32.4, -2.6, -1.4, 'strike'], ['rmakw', 34.0, -.4, -1.0, 'strike'], ['rmak', 38.6, .6, -1.6, 'sway'], ['rmak', 45.6, -4.6, -2.2, 'strike'], ['rmakw', 30.4, -6.6, .4, 'chantk']]);

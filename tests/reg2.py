@@ -25,6 +25,6 @@ async def f(pg,shot,errs):
     print('old', await ev("(()=>{const s=NEW();s.F={ox:1,introSeen:1,ladder:1,towerOpen:1,reedGate:1,plank:1,shutter:1};s.met={rA1:1,rA2:1,rA3:1,rA4:1,rA5:1};s.lamps={A1:1,A4:1};s.lamp='A4';s.goal='Go through the open gate, east to the red rock.';delete s.seen;LS.set('rr2d.save',JSON.stringify(s));const q=readSave();start(q);BOT.settle();return [room,S.goal,JSON.stringify(S.seen)]})()"))
     print('old2', await ev("(()=>{const a=BOT.go(18.6,1),b=BOT.portal(9.6,-22.8);BOT.settle();const c=BOT.portal(12,3.9);BOT.settle();return [a,b,c,room,S.goal]})()"))
     # 10 travel to every lamp
-    print('lamps', await ev(f"(()=>{{const su={setup};const o=[];su({ALL},'A1',7.9,13.6,0);for(const k in LAMPP){{travel(k,...LAMPP[k]);BOT.settle();const n=near1();o.push(k+':'+room+':'+(n?(typeof n.label==='function'?n.label():n.label):'none')+':'+BOT.path(portals[0].x,portals[0].y,.8).ok);}}return o.join(' ')}})()"))
+    print('lamps', await ev(f"(()=>{{const su={setup};const o=[];su({ALL},'A1',7.9,13.6,0);for(const k in LAMPP){{travel(lampAt_(k),...LAMPP[k]);BOT.settle();const n=near1();o.push(k+':'+room+':'+(n?(typeof n.label==='function'?n.label():n.label):'none')+':'+BOT.path(portals[0].x,portals[0].y,.8).ok);}}return o.join(' ')}})()"))
     print(errs[:4])
 asyncio.run(session(f))

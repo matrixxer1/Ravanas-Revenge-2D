@@ -30,13 +30,15 @@ Walk over Shells to pick them up. When a creature's guard breaks, stand close an
 
 Story lines wait for you: press E, click, or press Cross to go on. The first press shows the whole line, the next one moves on. Under Pause, Options you can set Dialogue to move by itself, and Text speed to Slow, Normal or Instant.
 
-At an oil lamp you see your ferryman beside everything you own. Move the cursor to try something on, press E to equip it. Two charms can be worn at once.
+At an oil lamp your ferryman stands in the middle with his eight slots around him: weapon, armour, super, upgrade, two charms, travel and leave. Choose a slot and everything that fits it opens in a grid beside him, which scrolls when it gets long. Move the cursor to try something on, press E to equip it.
+
+Gear gets stronger and looks stronger from region to region. Region 1 is plain straw, cloth and iron. Region 2 is red lacquer and gold.
 
 Press M for a map of the place you are in. It fills in as you walk.
 
 ## Hidden minibosses
 
-Each region hides one, in its own small arena behind something that breaks. The people nearby and the marks on the ground tell you where. You can skip them all, but each one drops the item that makes that region's boss easier.
+Each region hides one, in its own small arena under a mist. The people nearby and the marks on the ground tell you where. Each mist clears in its own way: break the wall in Region 1, turn sunlight on it in Region 2, ring all four bells at once in Region 3. You can skip them all, but each one drops the item that makes that region's boss easier.
 
 | Region | Miniboss | Drops | Use it when |
 | --- | --- | --- | --- |
@@ -57,12 +59,16 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/07b_icons.js` | Every icon, drawn in code: weapons, armour, supers, items, notes, places |
 | `src/06d_land.js`, `src/06e_big1.js` | The kit for wide areas, and Region 1 laid out with it |
 | `src/09f_life.js`, `src/09g_big1.js` | Villagers, their work, animals, and what is hidden in Region 1 |
+| `src/06f_palace.js`, `src/06g_big2.js` | Palace buildings and props, and Region 2 laid out with them |
+| `src/09i_court.js`, `src/09j_big2.js` | Palace people, the mixed animals, and what is hidden in Region 2 |
+| `src/08g_sun.js` | Mist, sunbeams and mirrors, floating stones, reflections with a will of their own |
+| `src/10b_gear.js` | The lamp screen |
 | `src/08d_finds.js` | Charms, new gear and the map |
 | `src/07d_pop.js` | The pop-up box |
 | `src/08e_waves.js` | Waves, how each creature arrives, and Shells on the ground |
 | `src/08f_rip.js` | The finishing moves |
 | `src/09h_tutor.js` | The parry and dodge lesson |
-| `voice/` | 182 recorded lines and grunts, with their timings |
+| `voice/` | 221 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette and pixel fonts |
 | `build.py` | Joins all of the above into the one HTML file |
 | `tests/` | Robot players that check the game |
@@ -92,17 +98,20 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python ruin.py` | The special items stun each boss at the right moment only |
 | `python reg1.py` | Region 1 start to finish with every side path. Add `1 '{"skip":1}'` for the main road only |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
-| `python nav.py` | The lamp screen with keyboard, mouse and controller |
+| `python lampscr.py` | The lamp screen with far more gear than there is, scrolled by key and wheel |
+| `python lampsafe.py` | No creature notices you while you rest at a lamp |
+| `python lampback.py` | Dying, continuing and travelling bring you back to the right lamp |
+| `python beastgap.py` | Region 2 animals keep well away from every creature |
 | `python man.py` | Every story scene, moving on by click and by itself |
 | `python whole.py` | The whole game, first lamp to ending, on three difficulties |
 | `python wins.py ox,kite,mother,king` | How often the robot beats each boss |
 
-The robot does not always win on hard. In `whole.py` it can lose to the Bell Mother when it arrives already hurt.
+The robot does not always win on hard.
 
 ## Versions
 
 Each earlier version is its own commit, so you can go back to any of them.
 
-Region 1 is at its full size. Regions 2 and 3 still have their first, smaller layouts.
+Regions 1 and 2 are at their full size. Region 3 still has its first, smaller layout.
 
 See `CREDITS.md` for the voices and fonts.

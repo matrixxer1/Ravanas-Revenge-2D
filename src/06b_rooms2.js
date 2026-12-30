@@ -8,8 +8,8 @@ const pawP = (R, x, y, z, s, len) => R.prop(() => { const mf = (X, Y, Z, v, d) =
 const boatMarks = (x, y, z, s, ax) => { for (const [d, w, h] of [[-.9, .5, 0], [0, .95, .12], [.95, .5, 0]]) { let p = null; for (let k = 0; k <= 6; k++) { const t = k / 6 * 2 - 1, q = ax ? [x + (d + t * w * .5) * s, y, z + (h + t * t * .22) * s] : [x, y + (d + t * w * .5) * s, z + (h + t * t * .22) * s]; if (p) cap(p, q, .045 * s, .045 * s, C.rock); p = q; } } };
 Object.assign(GEO, {
   B1(F) { // The measured gardens, 36 x 18 m
-    const R = new Room(18, 38, 7); R.ztop = 10; R.sky = 'haze'; R.lev = [-5, .28]; R.lg = .28; R.flow = [0, -.5];
-    R.each((x, y, k) => { let z = .3, m = fbm(x * .3 + 4, y * .3) > .47 ? 'grass' : 'sand'; if (y < -2.6 + nz(x, y) * 1.6) { z = 6.5 + nz(x * 1.7, y * 1.7) * 3 + min(3, -y * .3); m = 'rock'; R.S[k] = 1; } if (x < -2 + nz(x, y) || x > 21) { z = .55; m = 'grass'; } R.set(k, z, m); });
+    const big = !F.stage, R = new Room(18, 38, 7, big ? BIG.B1.ext : undefined); R.id = 'B1'; R.ztop = 10; R.sky = 'haze'; R.lev = big ? [-5, .28, .06] : [-5, .28]; R.lg = .28; R.flow = [0, -.5]; if (big) land(R, BIG.B1); const core = (x, y) => x > -1.3 && x < 21 && y > -9 && y < 38;
+    R.each((x, y, k) => { if (big && (!core(x, y) || R.onLand(x, y))) return; let z = .3, m = fbm(x * .3 + 4, y * .3) > .47 ? 'grass' : 'sand'; if (y < -2.6 + nz(x, y) * 1.6) { z = 6.5 + nz(x * 1.7, y * 1.7) * 3 + min(3, -y * .3); m = 'rock'; R.S[k] = 1; } if (!big && (x < -2 + nz(x, y) || x > 21)) { z = .55; m = 'grass'; } R.set(k, z, m); });
     R.rect(7.4, -1.5, 10.6, 38, .3, 'brick'); R.rect(-.6, 31.5, 19.6, 32.7, .3, 'pave'); R.rect(-.6, 3, 19.6, 4.4, .3, 'pave'); R.rect(17.6, 3, 19.6, 32.7, .3, 'pave'); R.rect(-.6, 3, .4, 32.7, .3, 'pave');
     R.pools = [[1, 20, 6.8, 31], [11.2, 20, 17, 31], [1, 5, 6.8, 16.5], [11.2, 5, 17, 16.5]]; for (const [a, b, c, d] of R.pools) { R.rect(a, b, c, d, .55, 'pave'); R.rect(a + .6, b + .6, c - .6, d - .6, -.45, 'tile', { body: 1 }); }
     R.jets = []; for (const [a, b, c, d] of R.pools) for (const t of [.2, .5, .8]) R.jets.push([(a + c) / 2, lerp(b, d, t)]); R.wrong = [3.9, 10.75];
@@ -19,17 +19,16 @@ Object.assign(GEO, {
     R.prop(() => { box(3.4, .9, .3, 3.8, .42, 2.5, 0, C.rock, MAT.rock.s); box(3.4, .9, 2.8, 4.2, .6, .22, 0, C.sand, MAT.pave.s); }); R.seg(1.6, .9, 5.2, .9, .3).cov = 0;
     R.prop(() => { for (const y of [10.6, 13.4]) for (const x of [18, 19.2]) cap([x, y, .3], [x, y, 3.2], .09, .08, C.wood, plankMf(0)); cap([18, 10.4, 3.2], [18, 13.6, 3.2], .08, .08, C.wood); cap([19.2, 10.4, 3.2], [19.2, 13.6, 3.2], .08, .08, C.wood); box(18.6, 12, 3.1, 1.5, .3, .25, 0, C.wood, plankMf(0)); });
     for (const [a, b] of [[18, 10.6], [18, 13.4], [19.2, 10.6], [19.2, 13.4]]) R.col(a, b, .12);
-    pTree(R, 15.6, 36.2, .3, 1.1, { seed: 51, n: 30, h: 4.8, sp: 3 }); pTree(R, 1.6, 36.6, .3, .8, { seed: 52, n: 18 }); pTree(R, 21.6, 27, .5, .85, { seed: 53, n: 18 }); pTree(R, 21.8, 8.5, .5, .8, { seed: 54, n: 18 }); pTree(R, -3, 19, .5, .9, { seed: 55, n: 20 }); pTree(R, -3.4, 33, .5, .8, { seed: 56, n: 16 });
+    if (!big) { pTree(R, 15.6, 36.2, .3, 1.1, { seed: 51, n: 30, h: 4.8, sp: 3 }); pTree(R, 1.6, 36.6, .3, .8, { seed: 52, n: 18 }); } if (!big) { pTree(R, 21.6, 27, .5, .85, { seed: 53, n: 18 }); pTree(R, 21.8, 8.5, .5, .8, { seed: 54, n: 18 }); pTree(R, -3, 19, .5, .9, { seed: 55, n: 20 }); pTree(R, -3.4, 33, .5, .8, { seed: 56, n: 16 }); }
     for (const [a, b] of [[4, 34], [13, 32.9], [12.6, 1.6], [18.8, 2], [0, 34], [16.4, 33]]) pBush(R, a, b, .3, 1, a + b); for (let k = 0; k < 20; k++) pTuft(R, hash(k, 2) * 19, k & 1 ? 33 + hash(k, 5) * 4 : -.5 + hash(k, 5) * 3, .3, 5);
-    return R; },
+    if (big) { BIG.B1.dress(R, F); rim(R, BIG.B1); } return R; },
   B2(F) { // The split mountain, 26 x 28 m
-    const R = new Room(26, 28, 6); R.ztop = 9; R.sky = 'haze'; R.nowater = true; const r = 'rock';
+    const big = !F.stage, R = new Room(26, 28, 6, big ? BIG.B2.ext : undefined); R.id = 'B2'; R.ztop = 9; R.sky = 'haze'; R.nowater = true; const r = 'rock'; if (big) land(R, BIG.B2);
     R.rect(18.5, 21, 23.5, 28.5, .3, r); R.rect(14.5, 15.5, 23.5, 21.5, .3, r); R.rect(20.5, 9.5, 26.5, 15.6, .3, r); R.rect(23.4, 9.5, 26.5, 25, .3, r);
     R.rect(8.5, 15.5, 14.5, 19, (x, y) => .3 + (floor((14.5 - x) / .5) + 1) * .2, r); R.rect(3.5, 11.5, 8.5, 19.5, 2.7, r); R.rect(2.5, -2.4, 9.5, 3, 2.7, r); R.rect(-3, 20.6, 6.6, 28.4, .9, 'pave');
-    R.rect(16.4, 9.5, 20.4, 14.4, -2.95, r); cliffs(R, { hi: 3.3, lo: .45, dh: 7, dl: 4 });
+    R.rect(16.4, 9.5, 20.4, 14.4, -2.95, r); if (!big) cliffs(R, { hi: 3.3, lo: .45, dh: 7, dl: 4 }); else BIG.B2.dress(R, F);
     // keep the drop under the bridge open
     R.each((x, y, k) => { if (x > 1.5 && x < 11.5 && y > 3 && y < 11.5) { R.H[k] = -3; R.S[k] = 0; } }); thin(R, 5, 3, 7.6, 11.5, 2.7, 'plankx');
-    if (!F.stage) pCrack(R, 3.7, 17.3, 8.4, 17.3, { flag: 'crackB2', z: 2.7, h: 1.2, ramp: C.coir, say: 'The screen tears down. A rope hangs behind it, over a hidden yard.' }); if (!F.stage) pFence(R, 8.42, 17.2, 8.42, 19.5, 1.05);
     R.prop(() => { for (const x of [5.05, 7.55]) { for (let y = 3; y <= 11.6; y += 1.7) cap([x, y, 2.6], [x, y, 3.65], .06, .05, C.wood); ropeP([x, 2.6, 3.6], [x, 11.8, 3.6], .16); ropeP([x, 2.6, 3.15], [x, 11.8, 3.15], .16, .03); }
       // the leaning stone and the marked rope
       ell([11.6, 14.6, 2.6], V3.nrm([.2, .75, .62]), [1, 0, 0], V3.nrm([-.1, -.62, .75]), 2.3, 1.25, .8, C.rock, (X, Y, Z, v, d) => MAT.rock.s(X, Y, Z, v, d)); for (const [x, z] of [[14.2, .5], [11.4, 1.7], [8.8, 2.8]]) cap([x, 15.8, z - .2], [x, 15.8, z + 1.0], .07, .06, C.wood); ropeP([14.2, 15.8, 1.4], [11.4, 15.8, 2.6], .12); ropeP([11.4, 15.8, 2.6], [8.8, 15.8, 3.7], .12); for (const [x, z] of [[13.3, 1.7], [12.2, 2.15], [10.2, 3.0]]) for (const k of [-1, 1]) cap([x + k * .07, 15.8, z], [x + k * .05, 15.86, z - .22], .055, .045, C.white);
@@ -38,8 +37,8 @@ Object.assign(GEO, {
     pTuft(R, 17, 17.2, .3); pTuft(R, 22.6, 18.4, .3); pTuft(R, 25.8, 12, .3); pTuft(R, 7.6, 13, 2.7); pTuft(R, 3.6, 1.6, 2.7); pTuft(R, -2, 27.4, .9); pRock(R, 22.6, 11.2, .3, 1.1, 4, C.rock); R.col(22.6, 11.2, .55); pRock(R, 15.4, 20.6, .3, .9, 6, C.rock); R.col(15.4, 20.6, .45);
     return R; },
   B3(F) { // The wall that listens, 30 x 5 m
-    const R = new Room(10, 32, 5); R.ztop = 8; R.sky = 'haze'; R.nowater = true; const xo = y => 6.4 + Math.sin(y * .21 + .4) * .8;
-    R.each((x, y, k) => { if (y < 0 || y > 32) return; const e = xo(y); if (x < 1.5) { if (x > -1.5) { R.set(k, x > .4 ? 4.3 : 5 + nz(x, y) * 2, x > .4 ? 'plaster' : 'rock'); R.S[k] = 1; } else { R.set(k, 6.4 + nz(x, y) * 3, 'rock'); R.S[k] = 1; } } else if (x < e) R.set(k, .5, 'pave'); else if (x < e + .6) { R.set(k, 1.15, 'pave'); R.S[k] = 1; } });
+    const big = !F.stage, R = new Room(10, 32, 5, big ? BIG.B3.ext : undefined); R.id = 'B3'; R.ztop = 8; R.sky = 'haze'; R.nowater = true; if (big) land(R, BIG.B3); const xo = y => 6.4 + Math.sin(y * .21 + .4) * .8;
+    R.each((x, y, k) => { if (y < 0 || y > 32 || (x > 1.5 && big && R.onLand(x, y))) return; const e = xo(y); if (x < 1.5) { if (x > -1.5) { R.set(k, x > .4 ? 4.3 : 5 + nz(x, y) * 2, x > .4 ? 'plaster' : 'rock'); R.S[k] = 1; } else { R.set(k, 6.4 + nz(x, y) * 3, 'rock'); R.S[k] = 1; } } else if (x < e) R.set(k, .5, 'pave'); else if (x < e + .6) { R.set(k, 1.15, 'pave'); R.S[k] = 1; } });
     R.mirror = { x: 1.5, y0: 2.6, y1: 31.5, top: 4.3 }; R.stripes = [26, 20.5, 15];
     R.prop(() => { for (const y of R.stripes) quad([1.55, y - .22, .51], [xo(y) - .05, y - .22, .51], [xo(y) - .05, y + .22, .51], [1.55, y + .22, .51], C.rock, (X, Y, Z, v, d) => pick(C.rock, v - .1 + (hash(floor(X * 9), floor(Y * 9)) - .5) * .3, d), [0, 0, 1]);
       // replica panel in a free-standing brass frame, and the bench under it
@@ -48,11 +47,11 @@ Object.assign(GEO, {
     R.seg(3.6, 7.6, 3.6, 10.6, .12); R.seg(4.35, 8, 4.35, 10.2, .5); R.gate = R.seg(1.5, 2.4, 6.6, 2.4, .25); if (F.wall) R.gate.off = true;
     R.prop(() => { for (const x of [1.7, 6.3]) box(x, 2.4, .5, .5, .6, 3.1, 0, C.rock, MAT.rock.s); box(4, 2.4, 3.6, 5.2, .7, .5, 0, C.sand, MAT.pave.s); });
     pTuft(R, 5.9, 29, .5); pTuft(R, 2, 22.6, .5); pTuft(R, 6.4, 12, .5);
-    return R; },
+    if (big) BIG.B3.dress(R, F); return R; },
   B4(F) { // Between the paws, 20 x 22 m
-    const R = new Room(22, 24, 6); R.ztop = 12; R.sky = 'haze'; R.nowater = true;
-    R.rect(15, 1, 21.5, 23, .3, 'pave'); R.rect(5, 10, 15, 14, (x, y) => .3 + (floor((15 - x) / .5) + 1) * .15, 'brick'); R.rect(.8, 7.5, 5, 16.5, 3.3, 'pave'); R.rect(12.4, 15.6, 15, 18.6, .3, 'pave'); R.rect(12.4, 4.4, 15, 7.4, .3, 'pave');
-    R.each((x, y, k) => { if (R.H[k] > -2.9) return; if (x < 15 && x > -6 && y > -5 && y < 29) { const e = (y > 14 && y < 20) || (y > 4 && y < 10); let z = -3; if (x > 5 && e) z = 1.7 + (15 - x) * .16 + nz(x, y); else if (x <= 5 && x > .8) z = 4.2 + nz(x, y) * 2 + (y < 7.5 || y > 16.5 ? 1.2 : 0); else if (x <= .8) z = 5.4 + nz(x, y) * 3 + min(3, (.8 - x) * .8); else if (y > 1 && y < 23) z = 1.4 + nz(x, y) * 1.5 + (15 - x) * .12; if (z > -2.9) { R.set(k, z, 'rock'); R.S[k] = 1; } } else if (x < 22.1 && x > 15 && (y < 1 && y > .4 || y > 23 && y < 23.6)) { R.set(k, .95, 'pave'); R.S[k] = 1; } else if (x >= 21.5 && x < 22.1 && y > .4 && y < 23.6) { R.set(k, .95, 'pave'); R.S[k] = 1; } });
+    const big = !F.stage, R = new Room(22, 24, 6, big ? BIG.B4.ext : undefined); R.id = 'B4'; R.ztop = 12; R.sky = 'haze'; R.nowater = true; if (big) land(R, BIG.B4);
+    R.rect(15, 1, big ? 21.4 : 21.5, 23, .3, 'pave'); R.rect(5, 10, 15, 14, (x, y) => .3 + (floor((15 - x) / .5) + 1) * .15, 'brick'); R.rect(.8, 7.5, 5, 16.5, 3.3, 'pave'); R.rect(12.4, 15.6, 15, 18.6, .3, 'pave'); R.rect(12.4, 4.4, 15, 7.4, .3, 'pave');
+    R.each((x, y, k) => { if (R.H[k] > -2.9 || (big && (y > 25 || y < -3.6))) return; if (x < 15 && x > -6 && y > -5 && y < 29) { const e = (y > 14 && y < 20) || (y > 4 && y < 10); let z = -3; if (x > 5 && e) z = 1.7 + (15 - x) * .16 + nz(x, y); else if (x <= 5 && x > .8) z = 4.2 + nz(x, y) * 2 + (y < 7.5 || y > 16.5 ? 1.2 : 0); else if (x <= .8) z = 5.4 + nz(x, y) * 3 + min(3, (.8 - x) * .8); else if (y > 1 && y < 23) z = 1.4 + nz(x, y) * 1.5 + (15 - x) * .12; if (z > -2.9) { R.set(k, z, 'rock'); R.S[k] = 1; } } else if (x < 22.1 && x > 15 && (y < 1 && y > .4 || y > 23 && y < 23.6)) { R.set(k, .95, 'pave'); R.S[k] = 1; } else if (x >= 21.5 && x < 22.1 && y > .4 && y < 23.6) { R.set(k, .95, 'pave'); R.S[k] = 1; } });
     pawP(R, 15.4, 17.9, .3, .98, 5.4); pawP(R, 15.4, 6.1, .3, .98, 5.4); R.rect(12.4, 15.6, 15, 18.6, .3, 'pave');
     for (const y of [16.8, 17.55, 18.25, 18.9]) R.col(16.9, y, .5); for (const y of [5.1, 5.75, 6.45, 7.1]) R.col(16.9, y, .5); R.col(15.6, 19.2, .9); R.col(15.6, 4.8, .9);
     R.prop(() => { for (const y of [9.8, 14.2]) { for (let k = 0; k < 11; k++) { const x = 15 - k, z = .3 + k * .3; box(x, y, z, 1.05, .34, .95, 0, C.sand, MAT.pave.s); } } // three scratches on the rail, pointing at the shade
@@ -60,8 +59,8 @@ Object.assign(GEO, {
       cap([16.4, 14.8, .32], [16.4, 9, .32], .035, .035, C.dark); cap([16.4, 9, .32], [17.6, 3.0, .32], .035, .035, C.dark); // cable groove
       quad([1.2, 8, 3.34], [2.2, 8, 3.34], [2.2, 16, 3.34], [1.2, 16, 3.34], C.foam, (X, Y, Z, v, d) => pick(C.foam, v + Math.sin(Y * 5) * .2, d), [0, 0, 1]);
       for (const [x, y] of [[17, 21.9], [18.6, 21.9]]) cap([x, y, .3], [x, y, 2.7], .09, .08, C.wood, plankMf(0)); cap([16.8, 21.9, 2.6], [18.8, 21.9, 2.6], .08, .08, C.wood); });
-    for (let k = 0; k < 11; k++) for (const y of [9.8, 14.2]) R.col(15 - k, y, .3); pTuft(R, 20.6, 8, .3); pTuft(R, 18, 1.8, .3); pBush(R, 20.8, 2.2, .3, .9, 5);
-    return R; },
+    for (let k = 0; k < 11; k++) for (const y of [9.8, 14.2]) R.col(15 - k, y, .3); pTuft(R, 20.6, 8, .3); pTuft(R, 18, 1.8, .3); if (!big) pBush(R, 20.8, 2.2, .3, .9, 5);
+    if (big) BIG.B4.dress(R, F); return R; },
   B5(F) { // The Gilt Kite: 22 x 16 m roof with an ankle-deep pool
     const R = new Room(20, 24, 6); R.ztop = 8; R.sky = 'haze'; R.lev = [-5, .46]; R.lg = .46; R.flow = [.1, .3]; R.pool = 1;
     R.rect(1.5, 1, 18.5, 23, .5, 'pave'); R.rect(4, 4, 16, 20, .3, 'tile', { body: 1 });
@@ -114,7 +113,7 @@ Object.assign(GEO, {
     if (!F.stage) { // the cold kiln, bricked up behind the east wall
       R.each((x, y, k) => { if (y > .2) return; const q = hyp((x - 8) / 5.4, (y + 9.4) / 5.2); if (q < 1) R.set(k, .3, 'ash'); else if (x > 7 && x < 9 && y > -5.5) R.set(k, .3, 'slate'); else if (q < 1.16 && y > -9 && x + y > -1) { R.set(k, .85, 'slate'); R.S[k] = 1; } else if (q < 1.3 || (y > -4.5 && x > 5.6 && x < 10.4)) { R.set(k, x + y < -2 ? 3.4 : .85, 'slate'); R.S[k] = 1; } }); R.rect(7, -.2, 9, 1.05, .3, 'slate', { solid: 0 });
       R.prop(() => { ell([8, -13.4, .3], AX, AY, AZ, 1.7, 1.5, 2.3, C.iron, (X, Y, Z, v, d) => Y > -12.9 && abs(X - 8) < .5 && Z < 1.4 ? pick(C.dark, .15, d) : MAT.brick.s(X, Y, Z, v - .1, d)); for (const [a, b, r] of [[4.6, -11.8, .5], [11.6, -6.8, .36]]) greatBell([a, b, .8], [.2, .3, -.9], r); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ell([8 + Math.cos(a) * 4.2, -9.4 + Math.sin(a) * 4.0, .3], AX, AY, AZ, .35, .25, .10, C.grey); } }); R.col(8, -13.4, 1.7); R.col(4.6, -11.8, .55); R.col(11.6, -6.8, .4);
-      pCrack(R, 7, .75, 9, .75, { flag: 'crackC4', z: .3, h: 2.6, lit: 0, ramp: C.slate, say: 'Cold ash pours out. Behind the wall, a kiln with no fire in it.' }); }
+      }
     return R; },
   C5(F) { // the open court, 22 m across
     const R = new Room(26, 26, 6); R.ztop = 8; R.sky = F.dawn ? 'dawn' : 'stars'; R.lev = [.40]; R.flow = [.3, .2]; R.wmin = 4; R.dryF = (x, y) => { const a = x - 13, b = y - 13, q = a * a + b * b; return q < 27.8 ? false : q > 29.4 ? true : Math.sqrt(q) > 5.35 + Math.sin(Math.atan2(b, a) * 5 + TIME * .6) * .07; }; R.falls = { x: .6, y0: 3, y1: 23, z0: -7, z1: 9 };

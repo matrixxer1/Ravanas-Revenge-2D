@@ -65,7 +65,9 @@ function voiceBuf(k) { const v = VOICE[k]; if (!v || !AU.ctx || VOX.buf[k]) retu
 const voiceAll = () => { for (const k in VOICE) voiceBuf(k); };
 function playVoice(k, o = {}) { // main = one spoken line at a time; otherwise a grunt that may overlap
   const v = VOICE[k]; if (!v) return 0; const main = !o.fx; if (main) { stopVoice(); VOX.now = { k, t: 0, d: v.d, e: v.e }; auVol(); } const b = VOX.buf[k]; if (!AU.ctx || AU.ctx.state !== 'running' || !b || b === 'wait') { voiceBuf(k); return v.d; }
-  const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.value = o.g || 1; s.connect(g); let n = g; if (o.pan && AU.ctx.createStereoPanner) { const p = AU.ctx.createStereoPanner(); p.pan.value = clamp(o.pan, -.8, .8); g.connect(p); n = p; } n.connect(AU.vg); s.start(); if (main) VOX.now.s = s; return v.d; }
+  const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.value = o.g || 1; s.connect(g); let n = g; if (o.pan && AU.ctx.createStereoPanner) { const p = AU.ctx.createStereoPanner(); p.pan.value = clamp(o.pan, -.8, .8); g.connect(p); n = p; } n.connect(AU.vg); s.start(); if (main) VOX.now.s = s; if (o.amb) VOX.amb = { s, g, t: AU.ctx.currentTime + v.d }; return v.d; }
+// people in the background: one of them at a time, and they fall silent when a fight starts
+const ambOn = () => !!(VOX.amb && AU.ctx && VOX.amb.t > AU.ctx.currentTime), ambStop = () => { const a = VOX.amb; if (!a || !AU.ctx) return; VOX.amb = null; try { a.g.gain.setTargetAtTime(.0001, AU.ctx.currentTime, .10); a.s.stop(AU.ctx.currentTime + .6); } catch (e) {} };
 function stopVoice() { const n = VOX.now; if (n) { try { n.s && n.s.stop(); } catch (e) {} VOX.now = null; auVol(); } }
 function voiceTick() { const n = VOX.now; if (n && (n.t += 1 / 60) > n.d) { VOX.now = null; auVol(); } }
 const talkOf = () => { const n = VOX.now; return n ? +(n.e[n.t * 30 | 0] || 0) / 9 : 0; };

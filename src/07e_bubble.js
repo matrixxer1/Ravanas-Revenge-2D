@@ -1,9 +1,11 @@
 // ===== small speech bubbles: people talk to each other as he walks past. Nothing stops, the camera stays with him, no box opens =====
 let bubs = [];
 const bubOf = a => bubs.find(b => b.a === a), mouth = a => { const b = bubOf(a); return b ? +(VOICE[b.k].e[b.t / 2 | 0] || 0) / 9 : a.talk && gsub && gsub.k === a.talk ? talkOf() : 0; };
-function bubble(k, a, o = {}) { const v = VOICE[k]; if (!v || !pl || !a || mode !== 'play') return false; const d = hyp(a.x - pl.x, a.y - pl.y), far = o.far || 10; if (d > far + 1 || bubs.some(b => b.a === a || b.k === k) || bubs.length > 2) return false;
-  const txt = line(k); bubs.push({ a, k, txt, t: 0, far: far + 4, n: Math.round(max(v.d + 1.1, 1.2 + txt.length / 13) * 60) }); if (!gsub) playVoice(k, { fx: 1, g: clamp(1.1 - d / 12, .18, .95), pan: ((a.x - a.y) - (pl.x - pl.y)) / 9 }); return true; }
-function bubTick() { if (!bubs.length) return; bubs = bubs.filter(b => ++b.t < b.n && b.a.vis !== 0 && !(b.a.gone > 0) && hyp(b.a.x - pl.x, b.a.y - pl.y) < b.far); }
+function bubble(k, a, o = {}) { const v = VOICE[k]; if (!v || !pl || !a || mode !== 'play') return false; const d = hyp(a.x - pl.x, a.y - pl.y), far = o.far || 10; if (d > far + 1 || bubs.some(b => b.a === a || b.k === k) || bubs.length > 2 || o.amb && (inFight() || ambOn())) return false;
+  const txt = line(k); bubs.push({ a, k, txt, t: 0, amb: o.amb, far: far + 4, n: Math.round(max(v.d + 1.1, 1.2 + txt.length / 13) * 60) }); if (!gsub) ambStop(), playVoice(k, { fx: 1, amb: 1, g: clamp(1.1 - d / 12, .18, .95) * (o.amb ? .6 : 1), pan: ((a.x - a.y) - (pl.x - pl.y)) / 9 }); return true; }
+// a fight is on while anything awake is near, and for a few breaths after
+let fightT = -9999, fightC = -1; const inFight = () => { if (fightC !== tick) { fightC = tick; if (pl && (foes.some(f => alive(f) && !['idle', 'home', 'sleep'].includes(f.st) && foeD(f) < 13) || foes.some(f => f.st === 'spawn'))) fightT = tick; } return tick - fightT < 300 && tick >= fightT; };
+function bubTick() { if (!bubs.length) return; if (bubs.some(b => b.amb) && inFight()) { ambStop(); for (const b of bubs) if (b.amb) b.n = min(b.n, b.t + 9); } bubs = bubs.filter(b => ++b.t < b.n && b.a.vis !== 0 && !(b.a.gone > 0) && hyp(b.a.x - pl.x, b.a.y - pl.y) < b.far); }
 // drawn on a layer of their own with the same fine pixels as the box in the corner: small, and still sharp
 let BCV, BCX, BIMG, BOUT, BW = 0, BH = 0, bubUsed = false; const bubFlip = () => { if (!bubUsed) return; BCX.putImageData(BIMG, 0, 0); CX.drawImage(BCV, 0, 0, BW * PK, BH * PK); };
 function drawBubs() { if (!bubs.length) return; popSize(); const F = OPT.big ? 'b' : 's', lh = OPT.big ? 11 : 9, r = KS / PK, B = [];
@@ -17,4 +19,5 @@ function drawBubs() { if (!bubs.length) return; popSize(); const F = OPT.big ? '
     let m = q.n; L.forEach((l, i) => { if (m > 0) text(F, l.slice(0, m), x + 5, y + (F === 'b' ? 0 : 2) + i * lh, 0x2a1220, { sh: null }); m -= l.length + 1; }); } } finally { OUT = a; W = b; H = c0; } }
 // who mutters what when nobody asks them
 const MUT = { mover: ['ov1', 'ov3', 'ov4', 'ov5', 'ov6', 'ov7', 'ov8', 'ov9', 'ov10', 'ov11', 'ov12'], rpil: ['cb1', 'cb3', 'cb6'], rring: ['cb6', 'cb1'], rmak: ['cb1', 'cb6'], rpilw: ['cb2', 'cb4', 'cb7'], rringw: ['cb7', 'cb2'], rmakw: ['cb4', 'cb7'], rpri: ['cb5', 'cb8'], hmaid: ['hs1', 'hs3'], hcook: ['hs1', 'hs3'], hwater: ['hs2'], hold: ['hs2'], hlamp: ['hs2'] }, mutAt = {};
-const mutter = (a, far = 9) => { const l = MUT[a.m]; if (!l) return false; const i = mutAt[a.m] = ((mutAt[a.m] === undefined ? rnd(l.length) | 0 : mutAt[a.m]) + 1) % l.length; return bubble(l[i], a, { far }); };
+// at most one such line every 25 seconds, whoever says it, and none at all in a fight
+let mutT = -9999; const mutter = (a, far = 9, re = 0) => { const l = MUT[a.m]; if (!l || !re && tick >= mutT && tick - mutT < 1500) return false; const i = mutAt[a.m] = ((mutAt[a.m] === undefined ? rnd(l.length) | 0 : mutAt[a.m]) + 1) % l.length; if (!bubble(l[i], a, { far, amb: 1 })) return false; mutT = tick; return true; };

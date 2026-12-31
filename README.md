@@ -158,6 +158,8 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python sets.py` | Every rule of the five pairs |
 | `python setfuzz.py` | Random fights with every pair, checking that nothing leaves the ground |
 | `python ray.py` | Each sunbeam opens its lock, then goes out and stays out |
+| `python ray2.py` | The ray puzzle played by hand: no ray in the yard during the fight, after dying, or after loading |
+| `python quiet.py` | How many voices and sounds play beside worshippers, in a fight, and while falling again and again |
 | `python place.py` | Every group keeps to the wave rules, and every chest is guarded and can be reached |
 | `python waves.py` | Region 3: every wave of every group arrives complete |
 | `python chests.py` | Every sealed chest opens from any side, and gives what is inside |

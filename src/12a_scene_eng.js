@@ -1,5 +1,6 @@
-// ===== the menu scenes: real 3D places drawn as pixel art. Everything in the 12 files lives inside VISTA =====
-const VISTA = (() => {
+// ===== the menu scenes: real 3D places drawn as pixel art. Everything in the 12a to 12z files lives inside VISTA_SRC. 12zz runs it in a thread of its own =====
+const VISTA_SRC = function () {
+const mkCv = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 let MESH = null;
 // ---- a small real-3D engine that ends in pixel art: true perspective cameras, but every pixel is picked from a short list of colours
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mixn = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -61,6 +62,8 @@ float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
 float fb2(vec2 p){float s=0.,a=.6;for(int i=0;i<2;i++){s+=a*vn(p);p=p*2.1+vec2(7.1,3.2);a*=.5;}return s;}
+float pn(vec2 p,float n){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);float a=mod(i.y,n),b=mod(i.y+1.,n);return mix(mix(h1(vec2(i.x,a)),h1(vec2(i.x+1.,a)),f.x),mix(h1(vec2(i.x,b)),h1(vec2(i.x+1.,b)),f.x),f.y);}
+float pf(vec2 p,float n){return pn(p,n)*.55+pn(p*2.,n*2.)*.30+pn(p*4.,n*4.)*.15;}
 float bayer(vec2 p){ivec2 q=ivec2(p)&3;int b=(q.x^q.y);int v=((b&1)<<3)|((q.y&1)<<2)|((b&2))|((q.y&2)>>1);return (float(v)+.5)/16.-.5;}
 float bay2(vec2 p){ivec2 q=ivec2(p)&1;return (float(((q.x^q.y)<<1)|q.y)+.5)/4.-.5;}
 vec2 pk(float d){d=clamp(d,0.,1.)*255.;return vec2(floor(d)/255.,fract(d));}
@@ -71,7 +74,7 @@ uniform mat4 VP,MM,HM,HM2;uniform vec3 cam,wind;uniform float T,swayK,flipY,hk;o
 void main(){vec3 q=p,nq=n;if(hk>0.){vec3 a=mix(p,(HM*vec4(p,1.)).xyz,e.z);q=mix(a,(HM2*vec4(p,1.)).xyz,e.w);nq=mix(mix(n,mat3(HM)*n,e.z),mat3(HM2)*n,e.w);}vec4 w=MM*vec4(q,1.);if(hk<=0.&&e.z>0.){float t=T*1.7+e.w*1.3+w.x*.35+w.z*.3;float g=.55+.45*sin(T*.6+w.x*.2)+.25*sin(t*2.7);if(e.w<0.){g=.2+1.5*smoothstep(.35,.85,fb2(vec2(w.x*.16-T*.55,w.z*.24+T*.12))*1.15);}w.xyz+=(wind*(g+.35*sin(t*3.1))+vec3(.18*sin(t*4.3),.12*sin(t*3.7+1.),.18*cos(t*3.9)))*e.z*swayK;}
 vW=w.xyz;vN=mat3(MM)*nq;vO=p;vU=u;vA=e.y;vM=int(e.x+.5);gl_Position=VP*vec4(w.x,w.y*flipY,w.z,1.);}`;
 const FS = COMMON + `in vec3 vW,vN,vO;in vec2 vU;in float vA;flat in int vM;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
-uniform vec3 cam,keyD,rimD;uniform vec4 key;/*ambient,key,rim,flash*/uniform vec4 PL[8];/*pos,radius*/uniform vec4 PC[8];/*strength,isWarm,flicker,-*/uniform int nPL;uniform float FARD,T,clipY,LB,open,wake;uniform vec3 lookO,eyeC;uniform int kind;uniform sampler2D MT,TX;uniform float sel;uniform mat4 VM;uniform vec3 texP;uniform float wet,gust;uniform vec4 dk;uniform vec4 WF[8];uniform vec4 EY[2];/*eye middle, half width, half height*/uniform vec4 EL;/*look x, look y, lids, iris size*/uniform float bump;
+uniform vec3 cam,keyD,rimD;uniform vec4 key;/*ambient,key,rim,flash*/uniform vec4 PL[8];/*pos,radius*/uniform vec4 PC[8];/*strength,isWarm,flicker,-*/uniform int nPL;uniform float FARD,T,clipY,LB,open,wake;uniform vec3 lookO,eyeC;uniform int kind;uniform sampler2D MT,TX;uniform float sel;uniform mat4 VM;uniform vec3 texP;uniform float wet,gust;uniform vec4 dk;uniform vec4 WF[8];uniform vec4 EY[2];/*eye middle, half width, half height*/uniform vec4 EL;/*look x, look y, lids, iris size*/uniform float bump;uniform float crisp;uniform sampler2D TXL;/*the same word picture, smoothly shrunk*/
 float tex(int t,vec2 u,vec3 o,float a){float v=0.;
  if(t==1){float g=fb2(vec2(u.x*2.2,u.y*26.))-.5;float k=vn(vec2(u.x*1.3,u.y*5.));v=g*.75-step(.80,vn(vec2(u.x*5.,u.y*44.)))*.30+(k-.5)*.45;}
  else if(t==2){v=(vn(vec2(u.x*11.,u.y*1.8))-.5)*1.3+(u.y-.5)*.25;}
@@ -89,18 +92,20 @@ float tex(int t,vec2 u,vec3 o,float a){float v=0.;
  else if(t==14){v=(vn(vec2(o.x*44.+o.z*20.,o.y*3.))-.5)*.34+(fbm(o.xy*2.6+o.z)-.5)*.5-smoothstep(.010,.003,abs(fbm(vec2(o.x*3.4+o.z*2.,o.y*1.9+7.))-.5))*.42-smoothstep(.42,1.05,abs(o.y))*.55;}
  else if(t==15){float w=fbm(o.xy*4.6+o.z*3.1);v=(fbm(o.xy*11.+o.zx*9.)-.5)*.75-smoothstep(.030,.004,abs(w-.5))*.55+smoothstep(.09,.03,abs(w-.5))*.18+(w-.5)*.7;}
  return v*a;}
-void main(){if(vW.y<clipY)discard;int m=vM;vec3 V=normalize(cam-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;float ao=vA,gl=0.,add=0.;vec4 mt=texelFetch(MT,ivec2(m,0),0);int tt=int(mt.x*255.+.5);float am=mt.y,sh=mt.z;
+// clear words: how much of this point is letter goes to the last step, which draws the letters flat and with an outline. Below .5: a word, above .5: the chosen word
+bool word(out vec4 q,out bool on){q=texture(TX,vU);float w=floor(q.g*255./20.+.5);on=w>0.&&abs(w-1.-sel)<.5;return w>0.;}
+void main(){if(vW.y<clipY)discard;int m=vM;float wk=0.;bool wo=false;vec3 V=normalize(cam-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;float ao=vA,gl=0.,add=0.,bk=1.;vec4 mt=texelFetch(MT,ivec2(m,0),0);int tt=int(mt.x*255.+.5);float am=mt.y,sh=mt.z;
  if(kind==1){ // eyeball. eyeC: which way it looks, in its own space
   vec3 d=normalize(vO);float a=acos(clamp(dot(d,normalize(lookO)),-1.,1.));float hot=wake;gl=0.;if(a<.20){m=${M.maw};}else if(a<.62){m=${M.eye};gl=mix(.10,.95,hot)-smoothstep(.36,.62,a)*.30*hot;}else{m=hot>.02?${M.eye}:${M.eyewhite};gl=mix(.0,.42,hot)*(1.-smoothstep(.62,1.5,a)*.6);}gl-=smoothstep(.05,.62,d.y)*.26*hot;}
  if(kind==2){vec3 d=normalize(vO);float el=atan(d.y,d.z);if(d.z<-.2)discard;float up=mix(-.34,.62,open),lo=mix(-.36,-.62,open);if(el<up&&el>lo)discard;ao=.92-.45*smoothstep(.12,.0,el-up)*step(up,el);if(el>=up&&el<up+.10)m=${M.fdark};}
  if(kind==3){ // painted cloth. red channel: paint, green: which word, blue: stain, alpha: hole
-  vec4 q=texture(TX,vU);if(q.a<.5)discard;add-=(q.b)*.42;if(q.r>.2){float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;if(q.r>.5){m=on?${M.lit}:int(dk.x+.5);if(on)gl=texP.x;else add+=dk.y;}else if(on){m=int(dk.w+.5);add+=dk.z;}}}
+  vec4 q=texture(TX,vU);if(q.a<.5)discard;add-=(q.b)*.42;if(crisp>.5&&q.g>.01){wk=texture(TXL,vU).r;float w=floor(q.g*255./20.+.5);wo=w>0.&&abs(w-1.-sel)<.5;}else if(q.r>.2){float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;if(q.r>.5){m=on?${M.lit}:int(dk.x+.5);if(on)gl=texP.x;else add+=dk.y;}else if(on){m=int(dk.w+.5);add+=dk.z;}}}
  if(kind==4){ // plank with cut letters. green: which word
-  vec4 q=texture(TX,vU);if(q.r<.5){float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;if(q.b<.2||(!on&&q.b<.7))discard;if(on){m=int(dk.w+.5);add-=.8;}}if(texP.y>0.&&fract(vW.z/texP.y+texP.z)<.07)discard;if(q.r>.5){float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;m=on?${M.lit}:int(dk.x+.5);if(on)gl=texP.x*(.92+.16*fb2(vU*vec2(60.,30.)+vec2(0.,-T*1.6)));else{add+=dk.y;}}else if(q.b>.7){add+=dk.z;}}
+  vec4 q;bool on;if(word(q,on)&&crisp>.5){wk=texture(TXL,vU).r;wo=on;if(wk<.04)discard;q=vec4(0);if(texP.y>0.&&fract(vW.z/texP.y+texP.z)<.07)discard;}else{if(crisp>.5&&q.b<.7&&q.r<.5)discard;if(q.r<.5){float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;if(q.b<.2||(!on&&q.b<.7))discard;if(on){m=int(dk.w+.5);add-=.8;}}if(texP.y>0.&&fract(vW.z/texP.y+texP.z)<.07)discard;if(q.r>.5){float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;m=on?${M.lit}:int(dk.x+.5);if(on)gl=texP.x*(.92+.16*fb2(vU*vec2(60.,30.)+vec2(0.,-T*1.6)));else{add+=dk.y;}}else if(q.b>.7){add+=dk.z;}}}
  if(kind==6){ // falling water. The words are holes in it
-  vec2 q0=vW.xy;float s=fb2(vec2(q0.x*2.6,q0.y*.30+T*1.5))*.8+vn(vec2(q0.x*8.,q0.y*.7+T*3.1))*.55+vn(vec2(q0.x*17.,q0.y*1.1+T*4.6))*.25;vec4 q=texture(TX,vU+vec2((s-.7)*.0035,0.));float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;if(q.r>.5&&!on)discard;add+=(s-.72)*1.5;if(q.b>.7)add+=.55;else if(q.b>.2)add-=on?.10:.42;if(on&&q.b>.2){m=${M.foam};add+=.25;}if(q.r>.5){m=${M.lit};gl=texP.x*.80+(s-.7)*.35;}}
+  vec2 q0=vW.xy;float s=fb2(vec2(q0.x*2.6,q0.y*.30+T*1.5))*.8+vn(vec2(q0.x*8.,q0.y*.7+T*3.1))*.55+vn(vec2(q0.x*17.,q0.y*1.1+T*4.6))*.25;vec4 q=texture(TX,vU+vec2((s-.7)*.0035,0.));float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;if(crisp>.5){wk=w>0.?texture(TXL,vU+vec2((s-.7)*.0022,0.)).r:0.;wo=on;q=vec4(0);on=false;}if(q.r>.5&&!on)discard;add+=(s-.72)*1.5;if(q.b>.7)add+=.55;else if(q.b>.2)add-=on?.10:.42;if(on&&q.b>.2){m=${M.foam};add+=.25;}if(q.r>.5){m=${M.lit};gl=texP.x*.80+(s-.7)*.35;}}
  if(kind==7){ // channels in the floor. Hot metal runs along the chosen word
-  vec4 q=texture(TX,vU);float w=floor(q.g*255./20.+.5);int wi=int(w)-1;if(q.r<.5){if(q.b<.7)discard;vec4 f=wi>=0?WF[wi]:vec4(0.);float x=(vU.x-f.x)/(abs(f.y-f.x)<.001?1.:f.y-f.x);add+=dk.z+(x<f.z?.5*f.w:0.);}else if(wi>=0){vec4 f=WF[wi];float x=(vU.x-f.x)/(abs(f.y-f.x)<.001?1.:f.y-f.x)+(vn(vU*vec2(40.,90.))-.5)*.05;if(x<f.z){m=${M.lit};float fl=fb2(vU*vec2(46.,70.)+vec2(-T*1.3,0.));gl=mix(.22,.62,f.w)+fl*.42+smoothstep(.07,.0,f.z-x)*.5*step(f.z,.99);}else{m=int(dk.x+.5);add+=dk.y;}}}
+  vec4 q=texture(TX,vU);float w=floor(q.g*255./20.+.5);int wi=int(w)-1;if(crisp>.5&&wi>=0){vec4 f=WF[wi];float x=(vU.x-f.x)/(abs(f.y-f.x)<.001?1.:f.y-f.x)+(vn(vU*vec2(40.,90.))-.5)*.05;wk=texture(TXL,vU).r;wo=x<f.z;if(wk<.04)discard;}else if(q.r<.5){if(q.b<.7)discard;vec4 f=wi>=0?WF[wi]:vec4(0.);float x=(vU.x-f.x)/(abs(f.y-f.x)<.001?1.:f.y-f.x);add+=dk.z+(x<f.z?.5*f.w:0.);}else if(wi>=0){vec4 f=WF[wi];float x=(vU.x-f.x)/(abs(f.y-f.x)<.001?1.:f.y-f.x)+(vn(vU*vec2(40.,90.))-.5)*.05;if(x<f.z){m=${M.lit};float fl=fb2(vU*vec2(46.,70.)+vec2(-T*1.3,0.));gl=mix(.22,.62,f.w)+fl*.42+smoothstep(.07,.0,f.z-x)*.5*step(f.z,.99);}else{m=int(dk.x+.5);add+=dk.y;}}}
  if(kind==10){ // a model with its painting laid over it. red: material, green: light or dark, blue: the open eye
   vec4 q=texture(TX,vU);int qm=int(q.r*255.+.5);{ivec2 ts=textureSize(TX,0);vec2 p=vU*vec2(ts)-.5;ivec2 i0=ivec2(floor(p));vec2 f=fract(p);ivec2 mx=ts-1;q.g=mix(mix(texelFetch(TX,clamp(i0,ivec2(0),mx),0).g,texelFetch(TX,clamp(i0+ivec2(1,0),ivec2(0),mx),0).g,f.x),mix(texelFetch(TX,clamp(i0+ivec2(0,1),ivec2(0),mx),0).g,texelFetch(TX,clamp(i0+1,ivec2(0),mx),0).g,f.x),f.y);}if(EL.w<0.){if(qm==0)discard;}vec3 on=normalize(cross(dFdx(vO),dFdy(vO)))*sign(dot(cross(dFdx(vW),dFdy(vW)),V));if(qm>0&&(EL.w<0.||on.z>.06)){m=qm;add+=(q.g-.5)*texP.y;}
   float iw=abs(EL.w);if(EY[0].z>0.&&q.b>.4&&(EL.w<0.||on.z>.06)){vec4 E=EY[vU.x<.5?0:1];vec2 d=(vU-E.xy)/E.zw;float lid=mix(1.25,-1.6,EL.z);
@@ -108,6 +113,8 @@ void main(){if(vW.y<clipY)discard;int m=vM;vec3 V=normalize(cam-vW),N=normalize(
    else{vec2 c=vec2(d.x-EL.x*.50,(d.y-EL.y*.55)*E.w/E.z);float r=length(c)/iw;ao=1.;if(r<.44){m=${M.maw};add=-.8;}else if(r<1.){m=int(dk.x+.5);gl=dk.w*(.62+.30*smoothstep(1.,.4,r)+.10*sin(atan(c.y,c.x)*9.+T*2.));add=-.10+.60*smoothstep(.40,.95,r)*smoothstep(-.3,.9,(c.y-c.x*.4)/iw)-.55*smoothstep(.80,1.,r);}else{m=int(dk.y+.5);add=-.10-.45*smoothstep(.45,1.2,abs(d.x));}
     add-=smoothstep(.10,-.90,d.y)*.60;vec2 h=c/iw-vec2(-.36,-.44);if(dot(h,h)<.05){m=${M.eyewhite};add=.9;}h=c/iw-vec2(.40,.48);if(dot(h,h)<.02){m=${M.eyewhite};add=.1;}}}
   mt=texelFetch(MT,ivec2(m,0),0);tt=int(mt.x*255.+.5);am=mt.y;sh=mt.z;}
+ if(kind==13){ // a body with its painting: green is light or dark, red says where the skin runs warm. The material is the part's own
+  vec2 ts=vec2(textureSize(TX,0)),p=vU*ts-.5;ivec2 i0=ivec2(floor(p)),mx=ivec2(ts)-1;vec2 f=fract(p);float g=mix(mix(texelFetch(TX,clamp(i0,ivec2(0),mx),0).g,texelFetch(TX,clamp(i0+ivec2(1,0),ivec2(0),mx),0).g,f.x),mix(texelFetch(TX,clamp(i0+ivec2(0,1),ivec2(0),mx),0).g,texelFetch(TX,clamp(i0+1,ivec2(0),mx),0).g,f.x),f.y);vec3 on=normalize(cross(dFdx(vO),dFdy(vO)))*sign(dot(cross(dFdx(vW),dFdy(vW)),V));float k=EL.w<0.?1.:smoothstep(.04,.22,on.z);if(EL.w<0.&&m==${M.gold})bk=3.2;add+=(g-.5)*texP.y*k;if(m==int(dk.x+.5)&&k>.3&&int(texelFetch(TX,clamp(ivec2(vU*ts),ivec2(0),mx),0).r*255.+.5)==2){m=int(dk.y+.5);mt=texelFetch(MT,ivec2(m,0),0);tt=int(mt.x*255.+.5);am=mt.y;sh=mt.z;}}
  if(kind==11){ // sewn planks, drawn per point: grain, knots, cracks, nails, the lap of each plank, and weed below a ragged line
   float a=vU.y,k=floor(a),f=fract(a);if(a>8.)f=1.-f;float x=vU.x+k*3.7;tt=0;
   if(m==${M.wood}){float lo=fb2(vec2(x*.9,f*2.4+k*9.))-.45,hi=vn(vec2(x*2.6,f*30.+k*17.))-.5,fi=vn(vec2(x*11.,f*84.+k*5.))-.5;add+=lo*.62+hi*.42+fi*.26+(h1(vec2(k,3.))-.5)*.30;
@@ -120,18 +127,26 @@ void main(){if(vW.y<clipY)discard;int m=vM;vec3 V=normalize(cam-vW),N=normalize(
   vec2 u=vO.xy*7.+dk.w;vec2 i=floor(u*2.2),f=fract(u*2.2);float d=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),o=vec2(h1(i+g),h1(i+g+31.));d=min(d,length(g+o-f));}
   float n=fbm(u*.55+4.)+.35*(fb2(u*2.3)-.5),e=min(min(vU.x,1.-vU.x)*dk.y*0.+min(vU.x,1.-vU.x)*3.,min(vU.y,1.-vU.y));tt=0;add+=(d-.45)*.42+(fbm(u*5.)-.5)*.40;
   if(n>.50+(1.-smoothstep(.0,.20,e))*-.10){m=int(dk.y+.5);add-=.08;}else if(n<.30||e<.035){m=int(dk.z+.5);}else m=int(dk.x+.5);add-=smoothstep(.14,.03,e)*smoothstep(.0,.03,e)*.30;float sc=vn(vec2(u.x*1.3+u.y*.5,u.y*26.));add-=smoothstep(.86,.93,sc)*.30;}
+ if(kind==14&&N.y>.6){ // old paving: every slab has its own tone, grain, cracks and worn edges, some are carved, moss and sand gather between them. It repeats every 6 steps like the path itself
+  vec2 g=vec2(vO.x+6.6,mod(vO.z,6.)),c=vec2(g.x/1.62,g.y),id=floor(c),f=fract(c),cp=(f-.5)*vec2(1.62,1.);float h=h1(id+3.),h2=h1(id+17.),near=clamp(1.30-length(vW-cam)*.055,.22,1.);vec2 e2=min(f,1.-f)*vec2(1.62,1.);float e=min(e2.x,e2.y);
+  float fine=pn(g*24.,144.)-.5,mid=pf(g*3.,18.)-.5,big=pf(g*vec2(.7,.5)+4.,3.)-.5,gr=(h>.5?pn(vec2(g.x*28.,g.y*3.),18.):pn(vec2(g.x*3.,g.y*28.),168.))-.5;float ink=mix(.55,1.,smoothstep(1.0,2.2,abs(vW.x+2.15)));
+  tt=0;add+=((h-.5)*.34+mid*.74+big*.40+(fine*.52+gr*.46)*near)*ink;
+  if(h2<.36){float r=length(cp),th=atan(cp.y,cp.x),R=.285+.075*abs(cos(th*4.)),q=.170+.050*abs(sin(th*4.));float l=min(min(abs(r-.425),abs(r-.395)),min(abs(r-R),abs(r-q)));add-=smoothstep(.024,.006,l)*.70*near;if(r<R)add+=(r/R-.45)*.36*ink;if(r<.055)add+=.30;}
+  else if(h2>.52){float an=h*6.28;vec2 n1=vec2(cos(an),sin(an)),w2=(vec2(pn(g*3.,18.),pn(g*3.+7.,18.))-.5)*.22+(vec2(pn(g*13.,78.),pn(g*13.+7.,78.))-.5)*.075;float d1=dot(cp+w2,n1)-(h2-.76)*.7,d2=dot(cp+w2,vec2(-n1.y,n1.x))+(h-.5)*.4;float cr=min(abs(d1),d1>0.?abs(d2):9.);add-=smoothstep(.014,.003,cr)*(.45+.35*pn(g*6.,36.))*near;add+=smoothstep(.05,.02,abs(cr-.026))*.10;}
+  float moss=pf(g*2.+5.,12.)+.20*smoothstep(.20,.0,e)+fine*.22;float chip=e-.012-.070*pn(g*8.,48.)*pf(g*2.+31.,12.);
+  if(chip<0.){m=moss>.60?int(dk.x+.5):int(dk.y+.5);add=fine*1.1-.30;}else{add+=smoothstep(.030,.0,chip)*.22;if(moss>.80){m=int(dk.x+.5);add=fine*1.2-.05+mid*.5;}else if(pf(g*vec2(1.,.5)+17.,3.)+fine*.16>.70){m=int(dk.z+.5);add=fine*.8+gr*.3;}}}
  if(kind==8){ // breath on a polished wall, words wiped into it
-  vec4 q=texture(TX,vU);float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;float dn=q.b*texP.x*1.25-.10+(vn(vU*vec2(30.,17.)+T*.10)-.5)*.35;if(q.r>.5){if(on){m=${M.lit};gl=.95;}else{m=int(dk.x+.5);add+=dk.y;}}else if(on){m=int(dk.w+.5);add-=.5;}else{if(dn<bayer(gl_FragCoord.xy*.5)+.5)discard;add+=dk.z;}}
+  vec4 q=texture(TX,vU);float w=floor(q.g*255./20.+.5);bool on=w>0.&&abs(w-1.-sel)<.5;float dn=q.b*texP.x*1.25-.10+(vn(vU*vec2(30.,17.)+T*.10)-.5)*.35;if(crisp>.5){wk=w>0.?texture(TXL,vU).r:0.;wo=on;if(wk<.04&&dn<bayer(floor(gl_FragCoord.xy*.5))+.5)discard;add+=dk.z*.5;}else if(q.r>.5){if(on){m=${M.lit};gl=.95;}else{m=int(dk.x+.5);add+=dk.y;}}else if(on){m=int(dk.w+.5);add-=.5;}else{if(dn<bayer(gl_FragCoord.xy*.5)+.5)discard;add+=dk.z;}}
  if(gust>0.&&m==${M.reed}){float g=fb2(vec2(vW.x*.16-T*.55,vW.z*.24+T*.12))*.9+fb2(vec2(vW.x*.5-T*1.2,vW.z*.6))*.35;add+=(smoothstep(.52,.80,g)*.62-smoothstep(.50,.26,g)*.34)*gust;}
  if(m==${M.water}){o0=vec4(float(m)/255.,0.,0.,0.);vec3 nv=vec3(0,1,0);o1=vec4(.5,1.,pk(length(vW-cam)/FARD));return;}
- float tx=tex(tt,vU,vO,am)+add;if(bump>0.){vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(tx),hy=dFdy(tx);vec3 r1=cross(dy,N),r2=cross(N,dx);float de=dot(dx,r1);N=normalize(abs(de)*N-bump*sign(de)*(hx*r1+hy*r2)+1e-9);}
+ float tx=tex(tt,vU,vO,am)+add;if(bump>0.){vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(tx),hy=dFdy(tx);vec3 r1=cross(dy,N),r2=cross(N,dx);float de=dot(dx,r1);N=normalize(abs(de)*N-bump*bk*sign(de)*(hx*r1+hy*r2)+1e-9);}
  float hemi=.62+.38*N.y;float nl=max(0.,dot(N,keyD));float cool=key.x*hemi*mix(.35,1.,ao)+key.y*nl*mix(.55,1.,ao);
  float rim=pow(1.-max(0.,dot(N,V)),2.5)*max(0.,dot(N,rimD)*.7+.3);cool+=key.z*rim;cool+=key.w*max(0.,dot(N,normalize(vec3(.3,.8,.4)))+.2);
  float warm=0.;for(int i=0;i<nPL;i++){vec3 d=PL[i].xyz-vW;float l=length(d);d/=l;float a=max(0.,dot(N,d)*.80+.20);float f=PC[i].x*a/(1.+(l*l)/(PL[i].w*PL[i].w));vec3 H=normalize(d+V);f+=sh*PC[i].x*pow(max(0.,dot(N,H)),22.)*1.1/(1.+l*l/(PL[i].w*PL[i].w));if(PC[i].y>.5)warm+=f*mix(.5,1.,ao);else cool+=f*mix(.5,1.,ao);}
  vec3 HK=normalize(keyD+V);cool+=(sh*.8+wet*step(.6,N.y)*.5)*key.y*pow(max(0.,dot(N,HK)),20.);
  float k=1.+tx;cool=max(0.,cool*k+LB);warm=max(0.,warm*k);
  float glow=texelFetch(MT,ivec2(m,0),0).w;if(glow>.5){cool=gl;warm=1.;if(m==${M.flame}||m==${M.glass})cool=.8+.2*vA;if(m==${M.molten})cool=clamp(LB+vA*(.45+.65*fb2(vO.xz*5.+vO.yy*2.+vec2(T*.3,-T*.8))),0.,1.);}
- vec3 vn_=normalize(mat3(VM)*N);o0=vec4(float(m)/255.,clamp(cool*.5,0.,1.),clamp(warm*.5,0.,1.),glow>.5?1.:.5);o1=vec4(vn_.xy*.5+.5,pk(length(vW-cam)/FARD));}`;
+ vec3 vn_=normalize(mat3(VM)*N);o0=vec4(float(m)/255.,clamp(cool*.5,0.,1.),clamp(warm*.5,0.,1.),wk>.03?(wo?.58:.04)+.36*wk:glow>.5?1.:.5);o1=vec4(vn_.xy*.5+.5,pk(length(vW-cam)/FARD));}`;
 // sky fills a small picture of its own: red = which of the sky colour rows, green = level
 const QV = `#version 300 es
 layout(location=0) in vec2 p;out vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -139,7 +154,7 @@ const skyFS = body => COMMON + `in vec2 q;out vec4 o;uniform vec3 cR,cU,cF;unifo
 ${body}
 void main(){vec3 d=normalize(cF+cR*(q.x*2.-1.)*tanF.x+cU*(q.y*2.-1.)*tanF.y);o=sky(d,gl_FragCoord.xy);}`;
 // the step that makes it pixel art: pick one material per pixel, step the light, draw edges, add mist, then snap to the palette
-const RS = COMMON + `in vec2 q;out vec4 o;uniform sampler2D G0,G1,SK,RP,RF,PALT,SR,TX;uniform ivec2 RES;uniform int SS,NP,mirror;uniform float T,FARD,edge,dith,flash,sel,glowT;uniform vec3 cR,cU,cF,cam;uniform vec2 tanF;uniform vec4 FOG;/*start,end,height falloff,most*/uniform vec3 FC0,FC1;uniform vec4 HL[8];/*screen xy,size,strength*/uniform vec3 HC;uniform int nHL;uniform vec3 WC0,WC1;uniform vec4 WP;/*ripple size,ripple strength,tint,spark*/uniform vec4 TW;/*word picture on the water: x,z middle, sizes*/uniform float hasTW;uniform mat4 VP;uniform sampler2D TT;uniform vec4 TR;uniform float hasTT;uniform vec3 TC0,TC1,TC2;uniform vec4 UW;/*on,line height,wave,thickness of the water*/uniform vec3 UC0,UC1,UC2;uniform vec2 USUN;
+const RS = COMMON + `in vec2 q;out vec4 o;uniform sampler2D G0,G1,SK,RP,RF,PALT,SR,TX;uniform ivec2 RES;uniform int SS,NP,mirror;uniform float T,FARD,edge,dith,flash,sel,glowT;uniform vec3 cR,cU,cF,cam;uniform vec2 tanF;uniform vec4 FOG;/*start,end,height falloff,most*/uniform vec3 FC0,FC1;uniform vec4 HL[8];/*screen xy,size,strength*/uniform vec3 HC;uniform int nHL;uniform vec3 WC0,WC1;uniform vec4 WP;/*ripple size,ripple strength,tint,spark*/uniform vec4 TW;/*word picture on the water: x,z middle, sizes*/uniform float hasTW;uniform mat4 VP;uniform sampler2D TT;uniform vec4 TR;uniform float hasTT;uniform vec3 TC0,TC1,TC2;uniform vec4 UW;/*on,line height,wave,thickness of the water*/uniform vec3 UC0,UC1,UC2;uniform vec2 USUN;uniform float crisp,vig;uniform vec3 VT;/*what the corners lean to*/uniform sampler2D WM;/*letters: how much, chosen or not*/uniform vec3 IK[6];/*word, its rim, chosen low, chosen high, chosen rim*/uniform vec2 IR;/*strength of the two rims*/
 vec4 g0(ivec2 c){return texelFetch(G0,c,0);}
 vec3 rmp(int m,float lv,float warm){int i=int(clamp(lv,0.,.999)*float(${NST}));return texelFetch(RP,ivec2(i+(warm>.5?${NST}:0),m),0).rgb;}
 float dep(ivec2 a){a=clamp(a,ivec2(0),RES-1);return up(texelFetch(G1,a*SS+SS/2,0).zw);}
@@ -174,7 +189,17 @@ void main(){ivec2 a=ivec2(gl_FragCoord.xy);float by=mirror==1?0.:bayer(gl_FragCo
   float th=1.6+1.6*vn(vec2(X*9.-T*.7,1.));if(abs(dd-1.)<th)col=dd<1.?mix(UC2,vec3(1.),.55):UC2;else if(dd>=1.+th&&dd<th+4.)col=UC0;}
  for(int i=0;i<nHL;i++){vec2 u=(gl_FragCoord.xy-HL[i].xy)/HL[i].z;float g=exp(-dot(u,u)*2.2)*HL[i].w;g=floor(g*6.+.5+by*.5)/6.;col=mix(col,min(vec3(1),col*.7+HC*.62),clamp(g,0.,1.)*.75);}
  col+=flash*.10;if(mirror==1){o=vec4(col,1.);return;}
- o=vec4(snap(col+by*dith*.16),1.);}`;
+ if(vig>0.&&!(bm!=0&&fl>.8)){vec2 v=(q-.5)*vec2(1.,.92);col*=mix(vec3(1.),VT,vig*floor(smoothstep(.10,.66,dot(v,v)*2.)*8.+.5+by*.9)/8.);}
+ if(crisp<.5){o=vec4(snap(col+by*dith*.16),1.);return;}
+ vec3 s0=snap(col+by*dith*.16);vec4 w0=texelFetch(WM,a,0);float r0=0.,r1=0.;
+ for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec4 k=texelFetch(WM,clamp(a+ivec2(x,y),ivec2(0),RES-1),0);float f=(x==0||y==0)?1.:.80;if(k.g>.5)r1=max(r1,k.r*f);else r0=max(r0,k.r*f);}
+ float ink=w0.r;bool on=w0.g>.5;
+ if(r1>.40)s0=mix(s0,IK[4],IR.y);else if(r0>.40)s0=mix(s0,IK[1],IR.x);
+ float k=ink<.26?0.:ink<.52?.55:1.;vec3 ic=on?mix(IK[2],IK[3],step(.5,w0.b+by*.35)):IK[0];o=vec4(mix(s0,ic,k),1.);}`;
+// letters at the size of the picture's own pixels
+const WMS = COMMON + `in vec2 q;out vec4 o;uniform sampler2D G0;uniform int SS;uniform float T,pulse;
+void main(){ivec2 a=ivec2(gl_FragCoord.xy);float n=0.,s=0.,on=0.;for(int y=0;y<SS;y++)for(int x=0;x<SS;x++){float f=texelFetch(G0,a*SS+ivec2(x,y),0).a;if(f>.01&&f<.42){s+=(f-.04)/.36;n+=1.;}else if(f>.56&&f<.97){s+=(f-.58)/.36;on+=1.;n+=1.;}}
+ float g=.5+.5*sin(q.x*9.-T*2.2+q.y*4.);o=vec4(clamp(s/float(SS*SS)*1.12,0.,1.),on*2.>n?1.:0.,g*.75+pulse*.6,1.);}`;
 const OV = COMMON + `in vec2 q;out vec4 o;uniform sampler2D C;uniform vec2 RES;uniform float T,rain,slant;uniform vec3 RC0,RC1;
 void main(){vec2 a=floor(gl_FragCoord.xy);vec3 c=texelFetch(C,ivec2(a),0).rgb;
  for(int k=0;k<3;k++){float s=float(k);float sp=mix(300.,520.,s*.5),w=mix(7.,17.,s*.5),L=mix(7.,20.,s*.5);vec2 p=vec2(a.x+a.y*slant*(1.+s*.25),RES.y-a.y);float col=floor(p.x/w);float r=h1(vec2(col,s*7.+3.));float y=p.y-T*sp*(.8+.4*r)-r*997.;float cell=floor(y/(L*7.));float r2=h1(vec2(col*3.1+s,cell));float f=mod(y,L*7.);if(r2<rain*(.75-.12*s)&&f<L*(.6+.6*r2)&&floor(mod(p.x,w))==floor(r2*w*.99))c=mix(c,k==2?RC1:RC0,k==0?.42:.62);}

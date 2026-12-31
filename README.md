@@ -40,7 +40,7 @@ Gear gets stronger and looks stronger from region to region. Region 1 is plain s
 
 The main menu is a real 3D scene drawn as pixel art: Sahan on the jetty in front of Ravana's ten faces, with the menu painted on a torn sail. It changes as you go. After each boss more faces fall asleep and the weather calms. It needs WebGL 2. Without it you get the older menu.
 
-The pause menu is a 3D scene too, a different one for each of the 15 areas and one for Ravana. The six words (Resume, Journal, I'm stuck, Options, Controls, Save and quit) are part of the scene: burned into an oar, woven into cloth, poured in bronze. While you fight a hidden boss, that boss is in the scene. Look around with the mouse or the right stick. On a phone you look by tilting it, where the browser allows motion sensors (the page has to come from an https address, and iPhones ask first). The game has no touch buttons, so on a phone you need a pad or a keyboard to play.
+The pause menu is a 3D scene too, a different one for each of the 15 areas and one for Ravana. The six words (Resume, Journal, I'm stuck, Options, Controls, Save and quit) are part of the scene: burned into an oar, woven into cloth, poured in bronze. While you fight a hidden boss, that boss is in the scene. The scenes are built and drawn beside the game, in a thread of their own, so pausing and changing areas do not wait for them. Look around with the mouse or the right stick. On a phone you look by tilting it, where the browser allows motion sensors (the page has to come from an https address, and iPhones ask first). The game has no touch buttons, so on a phone you need a pad or a keyboard to play.
 
 Press M for a map of the place you are in. It fills in as you walk. The pedlar also sells a small map for the corner of the screen, for 420 Shells. Options can hide it.
 
@@ -157,8 +157,9 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/10j_look.js` | Looking around in the pause scenes with the mouse, the stick or a phone |
 | `src/10k_again.js` | The gate of still water, where you fight bosses again |
 | `src/12a_scene_eng.js` to `src/12z_scene_end.js` | The 3D pixel engine, the main menu and the 16 pause scenes |
-| `sculpt/` | The scripts that shaped the 3D figures. `hd_all.py` makes `models.js` from pictures. Its input pictures and AI models are not included, so the paths at the top of each script need changing before you run it |
-| `models.js` | The finest pause scene models: Sahan, Gate Ox, Gilt Kite and Ravana |
+| `src/12zz_scene_thread.js` | Runs those scenes in a thread of their own. Where a browser cannot do that, they run inside the game as before |
+| `sculpt/` | The scripts that shaped the 3D figures. `hd_all.py` makes `models.js` from pictures. Its input pictures and AI models are not included, so the paths at the top of each script need changing before you run it. `body/` makes Sahan's body and hand for area 8, and packs all of `models.js` |
+| `models.js` | The finest pause scene models: Sahan with his body and hand, Gate Ox, Gilt Kite and Ravana |
 | `voice/` | 284 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette, pixel fonts and packed 3D models |
 | `build.py` | Joins all of the above into the one HTML file |
@@ -213,6 +214,8 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python lampout.py` | You can walk away from every lamp you wake at |
 | `python arr.py` | Every ring puts you down in a free spot |
 | `python pmenu.py` | Every word in every pause scene, by keyboard |
+| `python pmouse.py` | The same with the mouse, and a real click |
+| `python pthread.py` | The pause menus as a player gets them: the game running, real keys and a real mouse |
 | `python whole.py 1` | The whole game, start to finish. 0, 1 or 2 is the difficulty |
 | `python quiet.py` | How many voices and sounds play beside worshippers, in a fight, and while falling again and again |
 | `python place.py` | Every group keeps to the wave rules, and every chest is guarded and can be reached |

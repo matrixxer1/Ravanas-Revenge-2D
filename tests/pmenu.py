@@ -13,7 +13,7 @@ async def f(pg,shot,errs):
             seq.append(await ev("MENU[0].i")); await ev("(()=>{inp.p={down:1};menuTick();inp.p={};render();return 1})()")
         lr=await ev("(()=>{MENU[0].i=0;const o=[0];for(const d of ['right','right','left']){inp.p={[d]:1};menuTick();inp.p={};render();o.push(MENU[0].i)}return o})()")
         # mouse: point at the middle of every word
-        hit=await ev("""(()=>{const o=[];for(let k=0;k<6;k++){render();const p=VISTA.live.st.proj(VISTA.S.words[k].mid());p[0]/=VISTA.live.res;p[1]/=VISTA.live.res;inp.mx=p[0]+1;inp.my=p[1]+1;inp.mv=9;MENU[0].age=20;for(let i=0;i<3;i++){step();render()}o.push([MENU[0].i,Math.round(p[0]),Math.round(p[1])])}inp.mv=0;return o})()""")
+        hit=await ev("""(()=>{const o=[];for(let k=0;k<6;k++){render();const p=VISTA.S.i.mid[k].slice();inp.mx=p[0]+1;inp.my=p[1]+1;inp.mv=9;MENU[0].age=20;for(let i=0;i<3;i++){step();render()}o.push([MENU[0].i,Math.round(p[0]),Math.round(p[1])])}inp.mv=0;return o})()""")
         ok=[h[0] for h in hit]==list(range(6)) and seq==list(range(6)); inside=all(8<h[1]<474 and 6<h[2]<266 for h in hit)
         if not ok or not inside: bad.append((r,seq,hit))
         print(q,'draw',t,'ms lr',lr,'ok' if ok and inside else 'CHECK',flush=True)
@@ -27,5 +27,5 @@ async def f(pg,shot,errs):
             await ev("(()=>{inp.p={right:1};menuTick();inp.p={};return 1})()"); print('turn page',await ev("[MENU.length,sceneUp()]"))
         await ev("(()=>{inp.p={back:1};menuTick();inp.p={};return 1})()"); print(' back',await ev("[MENU.length,sceneUp()]"))
     await ev("(()=>{MENU[0].items[0].fn();return 1})()"); await frame(2); print('resume',await ev("[MENU.length,mode,sceneOn]"))
-    await ev("(()=>{pauseMenu();return 1})()"); await frame(3); await ev("(()=>{MENU[0].items[5].fn();return 1})()"); await frame(30); print('quit',await ev("[MENU.length,mode,sceneOn,VISTA.live.key.slice(0,12)]"))
+    await ev("(()=>{pauseMenu();return 1})()"); await frame(3); await ev("(()=>{MENU[0].items[5].fn();return 1})()"); await frame(30); print('quit',await ev("[MENU.length,mode,sceneOn,VISTA.S.key.slice(0,12)]"))
 asyncio.run(session(f,1440,810))

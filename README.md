@@ -80,7 +80,9 @@ There are 10 weapons and 10 pieces of armour. Five weapons have a piece of armou
 | Feather Fan, Dancer's Silk | The first light strike after a dodge throws three steel feathers |
 | Storm Urumi, Rain Mantle | Every fifth blow that lands calls down lightning, which jumps to two more creatures |
 | Weaver's Needle, Thread Shroud | Every blow sews a thread, and a heavy attack drags everything sewn to your blade |
-| Night Scythe, Coat of Ten Faces | Up to three masks circle you, bite what you hit, take a blow each, and scream when they break |
+| Night Scythe, Coat of Ten Faces | Up to three masks, not two. They bite what you hit, and scream when they break |
+
+The Coat of Ten Faces works with any weapon. Five marks wake a mask, which circles you and takes one whole blow. A kill fills one mark. A perfect parry, a perfect dodge or a fully charged heavy attack that lands fills two.
 | Bell Cleaver, Halo Mail | Every blow lights one of ten signs, and with all ten lit a heavy attack brings down a burning bell |
 
 | Difficulty | Time to parry | Time for a perfect dodge | Damage you take |
@@ -182,6 +184,12 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python tut.py` | The parry and dodge lesson, start to finish |
 | `python enter.py` | How easily you can walk into each side entrance |
 | `python apart.py` | Creatures and waves have room, and keep away from people |
+| `python stepback.py` | After a finishing move he stays where he is, in every armour |
+| `python stepback_alive.py` | The same when the enemy survives it |
+| `python ripwall.py` | A finishing move never leaves him behind a wall, in any area |
+| `python leapoff.py` | He jumps clear when a guardian dies under him |
+| `python ghosts.py` | The masks of the coat: how they fill, block, save and look |
+| `python glow.py out` | Pictures of the light around him in eight places |
 | `python killrip.py` | A finishing move that kills a boss leads on to the right scene |
 | `python popt.py 1440 810` | The pop-up box with a real mouse and keyboard |
 | `python ruin.py` | The special items stun each boss at the right moment only |

@@ -2,7 +2,7 @@
 const AU = { ctx: null, mus: .7, sfx: .8, voi: 1, cur: null, duck: 0 };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function auInit() {
-  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {}); return; }
+  if (AU.ctx) { if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); return; }
   try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = AU.ctx = new A();
     AU.out = c.createDynamicsCompressor(); AU.out.connect(c.destination); AU.mg = c.createGain(); AU.sg = c.createGain(); AU.ag = c.createGain(); AU.vg = c.createGain(); AU.vg.connect(AU.out); AU.mg.connect(AU.out); AU.sg.connect(AU.out); AU.ag.connect(AU.out);
     const n = c.sampleRate, b = AU.noise = c.createBuffer(1, n * 2, n), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -65,11 +65,11 @@ let EAR = null, VOICE = {}; const VOX = { now: null, buf: {}, end: 0, last: {} }
 function voiceBuf(k) { const v = VOICE[k]; if (!v || !AU.ctx || VOX.buf[k]) return; VOX.buf[k] = 'wait'; try { const b = atob(v.a), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); AU.ctx.decodeAudioData(u.buffer).then(q => { VOX.buf[k] = q; }).catch(() => { VOX.buf[k] = null; }); } catch (e) { VOX.buf[k] = null; } }
 const voiceAll = () => { for (const k in VOICE) voiceBuf(k); };
 function playVoice(k, o = {}) { // main = one spoken line at a time; otherwise a grunt that may overlap
-  const v = VOICE[k]; if (!v) return 0; const main = !o.fx; if (main) { stopVoice(); VOX.now = { k, t: 0, d: v.d, e: v.e }; auVol(); } const b = VOX.buf[k]; if (!AU.ctx || AU.ctx.state !== 'running' || !b || b === 'wait') { voiceBuf(k); return v.d; }
-  const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.value = o.g || 1; s.connect(g); let n = g; if (o.pan && AU.ctx.createStereoPanner) { const p = AU.ctx.createStereoPanner(); p.pan.value = clamp(o.pan, -.8, .8); g.connect(p); n = p; } n.connect(AU.vg); s.start(); if (main) VOX.now.s = s; if (o.amb) VOX.amb = { s, g, t: AU.ctx.currentTime + v.d }; return v.d; }
+  const v = VOICE[k]; if (!v) return 0; const main = !o.fx; let pre = 0; if (main) { pre = VOX.now || VOX.quiet > performance.now() - 400 ? .04 : .14; stopVoice(); VOX.now = { k, t: -pre, d: v.d, e: v.e }; auVol(); } const b = VOX.buf[k]; if (!AU.ctx || AU.ctx.state !== 'running' || !b || b === 'wait') { voiceBuf(k); return v.d; }
+  const s = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.value = o.g || 1; s.connect(g); let n = g; if (o.pan && AU.ctx.createStereoPanner) { const p = AU.ctx.createStereoPanner(); p.pan.value = clamp(o.pan, -.8, .8); g.connect(p); n = p; } n.connect(AU.vg); s.start(AU.ctx.currentTime + pre); if (main) VOX.now.s = s; if (o.amb) VOX.amb = { s, g, t: AU.ctx.currentTime + v.d }; return v.d; }
 // people in the background: one of them at a time, and they fall silent when a fight starts
 const ambOn = () => !!(VOX.amb && AU.ctx && VOX.amb.t > AU.ctx.currentTime), ambStop = () => { const a = VOX.amb; if (!a || !AU.ctx) return; VOX.amb = null; try { a.g.gain.setTargetAtTime(.0001, AU.ctx.currentTime, .10); a.s.stop(AU.ctx.currentTime + .6); } catch (e) {} };
 function stopVoice() { const n = VOX.now; if (n) { try { n.s && n.s.stop(); } catch (e) {} VOX.now = null; auVol(); } }
-function voiceTick() { const n = VOX.now; if (n && (n.t += 1 / 60) > n.d) { VOX.now = null; auVol(); } }
-const talkOf = () => { const n = VOX.now; return n ? +(n.e[n.t * 30 | 0] || 0) / 9 : 0; };
+function voiceTick() { const n = VOX.now; if (n && (n.t += 1 / 60) > n.d) { VOX.now = null; VOX.quiet = performance.now(); auVol(); } }
+const talkOf = () => { const n = VOX.now; return n && n.t >= 0 ? +(n.e[n.t * 30 | 0] || 0) / 9 : 0; };
 function grunt(list, o = {}) { if (VOX.now && o.quiet) return; let k; do k = list[Math.random() * list.length | 0]; while (list.length > 1 && k === VOX.last[list[0]]); VOX.last[list[0]] = k; playVoice(k, { fx: 1, g: o.g || .75, rate: rnd(.95, 1.07), pan: o.pan }); }

@@ -1,6 +1,10 @@
 // ===== scenery pieces (drawn once into the room picture) and small live props =====
 const AX = [1, 0, 0], AY = [0, 1, 0], AZ = [0, 0, 1];
 const rotA = y => [[Math.cos(y), Math.sin(y), 0], [-Math.sin(y), Math.cos(y), 0], AZ];
+// ---- places that must stay in plain sight: lamps, chests, rings and the things to look at. No plant grows in front of them
+const KEEP = { A1: [[8.4, 11.4], [6.6, -32.8], [5.9, 12.6], [-13.4, -21.2]], A2: [[10, 54], [6, -14], [-17.8, 48.6], [34.8, 52.4]], A3: [[33.5, -8.9], [-16, 25], [17, -19], [24, 62.4]], A4: [[16.2, 16.6], [30.6, -11.8], [8.6, 33.4], [8, 43.2], [9.6, -22.8], [13, 18]] };
+// w: how wide the plant is, h: how high. A palm hides things with its crown, a bush with its body
+function hides(x, y, w, h, crown = 0) { for (const [a, b] of KEEP[room] || []) { const s = abs((x - y) - (a - b)), d = (x + y) - (a + b); if (d < -.4) continue; if (crown ? s < w + .5 && d > ((h - crown) * VZ - 36) / 8 && d < (h + .8) * VZ / 8 || s < .5 && d < h * VZ / 8 : s < w + .7 && d < h * VZ / 8 + .8) return true; } return false; }
 function pTree(R, x, y, z, s = 1, o = {}) {
   const bark = (X, Y, Z, v, d) => pick(C.dark.concat(C.wood.slice(3, 5)), v * .95 + (vn((X - Y) * 7, Z * 2.2) - .5) * .55, d), rs = o.seed || 1, h = (o.h || 4.6) * s, lean = o.lean || [0, 0];
   R.prop(() => {
@@ -16,8 +20,8 @@ function pTree(R, x, y, z, s = 1, o = {}) {
   });
   R.col(x, y, .7 * s);
 }
-function pBush(R, x, y, z, s = 1, sd = 1) { R.prop(() => { for (let k = 0; k < 7; k++) { const a = hash(k, sd) * TAU, q = hash(sd, k) * .5 * s; ball(x + Math.cos(a) * q, y + Math.sin(a) * q, z + (.12 + hash(k, 5) * .3) * s, (.2 + hash(k, 7) * .16) * s, C.leaf, (X, Y, Z, v, d) => pick(C.leaf, v + (hash(floor((X - Y) * 9), floor((X + Y) * 5 - Z * 10)) - .5) * .4, d * .6)); } }); }
-function pTuft(R, x, y, z, n = 6, ramp = C.grass, h = .5) { R.prop(() => { for (let k = 0; k < n; k++) { const a = hash(k, floor(x * 9)) * TAU, q = hash(k, floor(y * 9)) * .22; cap([x + Math.cos(a) * q, y + Math.sin(a) * q, z], [x + Math.cos(a) * (q + .16), y + Math.sin(a) * (q + .16), z + h * (.6 + hash(k, 2) * .6)], .03, .012, ramp); } }); }
+function pBush(R, x, y, z, s = 1, sd = 1) { if (hides(x, y, .75 * s, .9 * s)) return; R.prop(() => { for (let k = 0; k < 7; k++) { const a = hash(k, sd) * TAU, q = hash(sd, k) * .5 * s; ball(x + Math.cos(a) * q, y + Math.sin(a) * q, z + (.12 + hash(k, 5) * .3) * s, (.2 + hash(k, 7) * .16) * s, C.leaf, (X, Y, Z, v, d) => pick(C.leaf, v + (hash(floor((X - Y) * 9), floor((X + Y) * 5 - Z * 10)) - .5) * .4, d * .6)); } }); }
+function pTuft(R, x, y, z, n = 6, ramp = C.grass, h = .5) { if (h > .6 && hides(x, y, .3, h)) return; R.prop(() => { for (let k = 0; k < n; k++) { const a = hash(k, floor(x * 9)) * TAU, q = hash(k, floor(y * 9)) * .22; cap([x + Math.cos(a) * q, y + Math.sin(a) * q, z], [x + Math.cos(a) * (q + .16), y + Math.sin(a) * (q + .16), z + h * (.6 + hash(k, 2) * .6)], .03, .012, ramp); } }); }
 function pLotus(R, x, y, z, n = 5, fl = 1, sd = 1) {
   R.prop(() => { for (let k = 0; k < n; k++) { const a = hash(k, sd) * TAU, q = Math.sqrt(hash(sd, k)) * n * .13, r = .2 + hash(k, 4) * .16, px = x + Math.cos(a) * q, py = y + Math.sin(a) * q, na = hash(k, 6) * TAU; ell([px, py, z + .03 + hash(k, 1) * .05], AX, AY, AZ, r, r, .035, C.lotus, (X, Y, Z, v, d) => { const an = Math.atan2(Y - py, X - px); if (abs(angDiff(an, na)) < .28 && hyp(X - px, Y - py) > .05) return -1; return pick(C.lotus, v + (abs(Math.sin(an * 5)) < .2 ? -.12 : .04), d); }); }
     for (let k = 0; k < fl; k++) { const a = hash(k + 50, sd) * TAU, q = hash(sd, k + 40) * .5, px = x + Math.cos(a) * q, py = y + Math.sin(a) * q, zz = z + .18 + hash(k, sd) * .2; cap([px, py, z], [px, py, zz], .02, .02, C.lotus); bloom(px, py, zz, .15); } });

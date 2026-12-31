@@ -1,6 +1,6 @@
 // ===== real recordings and real songs. Which ones is decided on the sound chart =====
 // SMP[key] = list of { a: base64 mp3 } already set to the right loudness. More than one is played in turn
-let SMP = {}; const SB = {}, SN = {}, SLONG = { bong: 1, toll: 1, wave: 1, roar: 1, zap: 2, hushS: 1, lamp: 1, item: 1, gear: 2, wakes: 1, shriek: 2, drink: 1 }, SVAR = { super: 0, brk: .02, swing: .06, swingB: .05, wade: .12, hurt: .05, heavy: .03, hoof: .06, pluck: 0, dodge: .05, clank: .03, rope: .05, drip: .08, glint: 0 };
+let SMP = {}; const SB = {}, SN = {}, SLONG = { bong: 1, toll: 1, wave: 1, roar: 1, zap: 2, hushS: 1, lamp: 1, item: 1, gear: 2, wakes: 1, shriek: 2, drink: 1 }, SVAR = { super: 0, brk: .02, swing: .06, swingB: .05, wade: .12, hurt: .05, heavy: .03, hoof: .06, pluck: 0, dodge: .05, clank: .03, rope: .05, drip: .08, glint: 0, dodgeC: 0 };
 function smpAll() { for (const k in SMP) SMP[k].forEach((v, i) => { const id = k + i; if (SB[id]) return; SB[id] = 'wait'; try { const b = atob(v.a), u = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) u[j] = b.charCodeAt(j); AU.ctx.decodeAudioData(u.buffer).then(q => { SB[id] = q; if (v.loop) loopSet(k, q); }).catch(() => { SB[id] = null; }); } catch (e) { SB[id] = null; } }); }
 function smp(k, p = 0, o = {}) { const L = SMP[k]; if (!L) return; const n = SN[k] = ((SN[k] === undefined ? -1 : SN[k]) + 1) % L.length, b = SB[k + n], c = AU.ctx; if (!b || b === 'wait') return; const s = c.createBufferSource(), g = c.createGain(), r = SVAR[k] || 0; s.buffer = b; s.playbackRate.value = (o.rate || 1) * (1 + (Math.random() - .5) * 2 * r); g.gain.value = o.g || 1; s.connect(g); let e = g; if (p && c.createStereoPanner) { const q = c.createStereoPanner(); q.pan.value = clamp(p, -1, 1); g.connect(q); e = q; } e.connect(AU.sg); s.start();
   // long sounds never pile up on themselves: the older one makes room
@@ -8,9 +8,10 @@ function smp(k, p = 0, o = {}) { const L = SMP[k]; if (!L) return; const n = SN[
 smp.now = {};
 // the loops: running water and insects take the place of the made-up ones, at the same volume knobs
 function loopSet(k, q) { const c = AU.ctx, s = c.createBufferSource(), g = c.createGain(), to = k === 'b_water' ? AU.water : AU.bugs; if (!to) return; if (AU['old_' + k]) try { AU['old_' + k].disconnect(); } catch (e) {} s.buffer = q; s.loop = true; g.gain.value = k === 'b_water' ? 2.33 : 10; s.connect(g); g.connect(to); s.start(); }
-function smpHook() { for (const k in SMP) if (k[1] !== '_') SFX[k] = p => smp(k, p); }
+const SGAIN = { glint: 1.6 }; // a little louder than on the sound chart
+function smpHook() { for (const k in SMP) if (k[1] !== '_') SFX[k] = p => smp(k, p, SGAIN[k] ? { g: SGAIN[k] } : {}); }
 // a warning before a blow has to be heard over anything: the song steps back for a moment
-const CUES = new Set(['glint', 'creak', 'scrape', 'rasp', 'rumble', 'chain', 'clank', 'knock', 'hum', 'chime', 'parry', 'screech', 'roar', 'hoof', 'steam', 'bong', 'lamp']);
+const CUES = new Set(['glint', 'dodgeC', 'creak', 'scrape', 'rasp', 'rumble', 'chain', 'clank', 'knock', 'hum', 'chime', 'parry', 'screech', 'roar', 'hoof', 'steam', 'bong', 'lamp']);
 // ---- songs. Each is a file in the music folder next to the game
 const SONGS = { A1: '275836', A2: '268743', A3: '267057', A4: '203693', B1: '279365', B2: '275844', B3: '279366', B4: '204943', C1: '279367', C2: '275833', C3: '203696', C4: '208277', ox: '279321', kite: '203139', mother: '223481', king: '279319', rest: '212220', tale: '223464', dread: '208274', dawn: '223469', hid: '203142' };
 const SAME = { reservoir: 'A1', archive: 'B1', court: 'C1', after: 'rest', hushm: 'rest', ox2: 'ox', kite2: 'kite', mother2: 'mother', king2: 'king', king3: 'king' };

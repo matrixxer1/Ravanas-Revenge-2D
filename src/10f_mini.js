@@ -1,0 +1,17 @@
+// ===== the small map in the corner. Only the pedlar sells it =====
+ICO.mini = () => { iHoop(16, 14.5, 11.4, 2.0, C.gold); iOrb(16, 14.5, 10, 10, C.teal, { flat: .5 }); iPoly([[8, 15], [12, 10], [18, 12], [23, 9], [24.4, 16], [19, 21], [11, 21]], C.cream, (x, y) => .80 - (x - 8) * .012 + (fbm(x * .4, y * .4) - .5) * .3); iRod([[10.6, 17], [14, 14], [18, 16.4]], .7, .7, C.red); iOrb(20.4, 14.2, 1.7, 1.7, C.red); iRod([[16, 26], [16, 30.4]], 2.0, 1.6, C.gold); iGlint(10.6, 8.8, 2.2); };
+const MMW = 86, MMH = 58, MMK = 2.2; let MM = null;
+function miniDraw() {
+  if (!pl || !FG || !OPT.mini || !soldN('mini') || tut || rip) return; const pad = 8, w = MMW, h = MMH, X = W - w - 10, Y = 10;
+  if (!MM || MM.R !== R) { const [x0, y0, x1, y1] = mapBox(), mw = Math.ceil((x1 - x0) * MMK) + 1, mh = Math.ceil((y1 - y0) * MMK) + 1; MM = { R, x0, y0, mw, mh, c: new Int32Array(mw * mh).fill(-1), row: 0, all: 1 }; }
+  const m = MM, at = (x, y) => [(x - y - m.x0) * MMK, ((x + y) / 2 - m.y0) * MMK], [cx, cy] = at(ipx(pl), ipy(pl)), L = Math.round(cx - w / 2), T = Math.round(cy - h / 2);
+  // a few rows are painted again each frame, so new ground shows within a moment and it costs next to nothing
+  const rows = h + pad * 2; for (let n = m.all ? rows : 4; n > 0; n--) { const j = T - pad + (m.row = (m.row + 1) % rows); if (j < 0 || j >= m.mh) continue; for (let i = max(0, L - pad); i < min(m.mw, L + w + pad); i++) { const a = (i + .5) / MMK + m.x0, b = (j + .5) / MMK + m.y0; m.c[j * m.mw + i] = mapCol(b + a / 2, b - a / 2, BAY[(j & 3) << 2 | i & 3]); } } m.all = 0;
+  rect(X, Y, w, h, 0x120d1a, .72); for (let y = 0; y < h; y++) { const j = T + y; if (j < 0 || j >= m.mh) continue; for (let x = 0; x < w; x++) { const i = L + x; if (i < 0 || i >= m.mw) continue; const c = m.c[j * m.mw + i]; if (c >= 0) OUT[(Y + y) * W + X + x] = abgr(c); } }
+  const mark = (x, y, fn, stick) => { const [a, b] = at(x, y); let u = a - L, v = b - T; if (stick) { u = clamp(u, 4, w - 5); v = clamp(v, 4, h - 5); } else if (u < 3 || v < 3 || u > w - 4 || v > h - 4) return; fn(Math.round(X + u), Math.round(Y + v)); }, dot = c => (a, b) => { rect(a - 2, b - 2, 5, 5, 0x0b0a12); rect(a - 1, b - 1, 3, 3, c); };
+  for (const l of lights) if (l.lamp && mapKnown(l.x, l.y)) mark(l.x, l.y, (a, b) => { rect(a - 1, b - 3, 3, 6, 0x0b0a12); rect(a, b - 2, 1, 2, S.lamps[l.lamp] ? 0xffc65a : 0x8a7a70); rect(a - 1, b, 3, 1, 0xb28236); });
+  if (S.sold['chart' + room[0]]) for (const c of chests_) if (!F()[c.flag]) mark(c.x, c.y, dot(0xc89a5c)); if (S.pile && S.pile.room === room) mark(S.pile.x, S.pile.y, dot(0xf8f0dc), 1);
+  for (const q of portals) if (mapKnown(q.x, q.y)) mark(q.x, q.y, dot(q.gold ? 0xffd76a : 0x8ff0e0), q.gold);
+  { const a = Math.round(X + cx - L), b = Math.round(Y + cy - T), vx = Math.cos(pl.yaw) - Math.sin(pl.yaw), vy = (Math.cos(pl.yaw) + Math.sin(pl.yaw)) / 2, l = hyp(vx, vy) || 1; rect(a - 2, b - 2, 5, 5, 0x0b0a12); for (let k = 3; k < 6; k++) rect(Math.round(a + vx / l * k), Math.round(b + vy / l * k), 1, 1, 0xffffff); rect(a - 1, b - 1, 3, 3, 0xffffff); rect(a, b, 1, 1, 0xe8563c); }
+  const e = (x, y, q, r, c) => rect(x, y, q, r, c); e(X - 1, Y - 2, w + 2, 1, 0xecba50); e(X - 1, Y + h + 1, w + 2, 1, 0x80562a); e(X - 2, Y - 1, 1, h + 2, 0xecba50); e(X + w + 1, Y - 1, 1, h + 2, 0x80562a); e(X - 1, Y - 1, w + 2, 1, 0x503220); e(X - 1, Y + h, w + 2, 1, 0x503220); e(X - 1, Y, 1, h, 0x503220); e(X + w, Y, 1, h, 0x503220);
+}

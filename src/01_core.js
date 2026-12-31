@@ -194,7 +194,7 @@ function comp(o = {}) {
       if (!(dis && hash(i, j) < dis) && !(gh && (i + j & 1))) {
         c = T.c[k]; if (T.z[k + 1] - z > 9 || T.z[k - 1] - z > 9 || T.z[k - w] - z > 12 || T.z[k + w] - z > 9) c = mixc(c, out, .62);
         if (tint) c = mixc(c, tc, tint); if (fl) c = mixc(c, fc, fl); zz = z + zo;
-        if (zz + 1.5 < DZ[f]) c = o.sil && !(i + j & 1) ? -2 - mixc(o.sil, c, .35) : -1; else if (RL !== null && zz > RL && !o.noref) reflOf(X, Y, zz, RL, c); } }
+        if (zz + 1.5 < DZ[f] && !o.top) c = o.sil && !(i + j & 1) ? -2 - mixc(o.sil, c, .35) : -1; else if (RL !== null && zz > RL && !o.noref) reflOf(X, Y, zz, RL, c); } }
     else if (!gh) { const a = T.z[k - 1], b = T.z[k + 1], e = T.z[k - w], d = T.z[k + w], m = max(a, b, e, d); if (m > -999 && !(dis && hash(i, j) < dis + .2)) { zz = m - 1 + zo; if (zz >= DZ[f] - 1.5) c = fl > .5 ? fc : out; else if (o.sil && !(i + j & 1)) c = -2 - mixc(o.sil, INK, .5); } }
     if (c === -1) { if (!wld) AB[A] = 0; continue; } if (impN && !wld) { AB[A] = lut(impN > 3 ? o.hero ? 0xb0202c : 0x1a0812 : o.hero ? 0xffd76a : 0xffffff); if (zz > EZ[f]) EZ[f] = zz; continue; }
     if (c < -1) { c = -2 - c; if (wld) FC[f] = c; else AB[A] = lutG(c); continue; }

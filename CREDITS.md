@@ -1,6 +1,6 @@
 # Credits
 
-**Story, world, script and characters:** the Ravana's Revenge design book. Code, pixel art and the 3D menu scene were made with Claude.
+**Story, world, script and characters:** the Ravana's Revenge design book. Code, pixel art, the 3D menu and the 3D pause scenes were made with Claude.
 
 **Music:** all songs by [HoliznaCC0](https://freemusicarchive.org/music/holiznacc0/), CC0 1.0 (free for any use). The files in `music` are cut to loop and set to one loudness.
 
@@ -71,7 +71,7 @@
 - Wizage: clean wet gulps.wav (418853)
 - Yoyodaman234: Metal Shed Door Close 1 (334683)
 
-The lamp sound also has a few seconds of "Ocean Breeze" by HoliznaCC0 in it. The rest of the sounds are made in code.
+The chime for a perfect dodge is made from the parry and dodge recordings above. The lamp sound also has a few seconds of "Ocean Breeze" by HoliznaCC0 in it. The rest of the sounds are made in code.
 
 **Voices:** computer generated, not recordings of people performing the game.
 - Pocket TTS by Kyutai, model weights under CC BY 4.0

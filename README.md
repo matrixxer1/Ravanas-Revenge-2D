@@ -38,7 +38,11 @@ Gear gets stronger and looks stronger from region to region. Region 1 is plain s
 
 The main menu is a real 3D scene drawn as pixel art: Sahan on the jetty in front of Ravana's ten faces, with the menu painted on a torn sail. It changes as you go. After each boss more faces fall asleep and the weather calms. It needs WebGL 2. Without it you get the older menu.
 
-Press M for a map of the place you are in. It fills in as you walk.
+The pause menu is a 3D scene too, a different one for each of the 15 areas and one for Ravana. The six words (Resume, Journal, I'm stuck, Options, Controls, Save and quit) are part of the scene: burned into an oar, woven into cloth, poured in bronze. While you fight a hidden boss, that boss is in the scene.
+
+Press M for a map of the place you are in. It fills in as you walk. The pedlar also sells a small map for the corner of the screen, for 420 Shells. Options can hide it.
+
+An attack you cannot parry marks the ground red. When the red flashes and chimes, dodge. That is the moment for a perfect dodge.
 
 ## Fights and difficulty
 
@@ -125,8 +129,12 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/08e_waves.js` | Waves, how each creature arrives, and Shells on the ground |
 | `src/08f_rip.js` | The finishing moves |
 | `src/09h_tutor.js` | The parry and dodge lesson |
+| `src/10e_dodge.js` | The flash and chime that tell you when to dodge |
+| `src/10f_mini.js` | The small map in the corner |
+| `src/12a_scene_eng.js` to `src/12z_scene_end.js` | The 3D pixel engine, the main menu and the 16 pause scenes |
+| `sculpt/` | The scripts that shaped the 3D figures |
 | `voice/` | 284 recorded lines and grunts, with their timings |
-| `assets/` | Colour palette and pixel fonts |
+| `assets/` | Colour palette, pixel fonts and packed 3D models |
 | `build.py` | Joins all of the above into the one HTML file |
 | `tests/` | Robot players that check the game |
 
@@ -161,6 +169,10 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python setfuzz.py` | Random fights with every pair, checking that nothing leaves the ground |
 | `python ray.py` | Each sunbeam opens its lock, then goes out and stays out |
 | `python ray2.py` | The ray puzzle played by hand: no ray in the yard during the fight, after dying, or after loading |
+| `python seen.py all 80` | How much of each lamp, chest, ring, trader and person the camera can see. Lists what is under 80 % |
+| `python dodgecue.py` | Dodging on the flash gives a perfect dodge, for 23 attacks |
+| `python pmenu.py` | Every word in every pause scene, by keyboard |
+| `python whole.py 1` | The whole game, start to finish. 0, 1 or 2 is the difficulty |
 | `python quiet.py` | How many voices and sounds play beside worshippers, in a fight, and while falling again and again |
 | `python place.py` | Every group keeps to the wave rules, and every chest is guarded and can be reached |
 | `python waves.py` | Region 3: every wave of every group arrives complete |

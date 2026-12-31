@@ -1,10 +1,12 @@
 // ---- things shared by the scenes
 const HMATS = [M.face, M.fgold, M.fred, M.fdark, M.tooth, M.maw], SMATS = [M.skin, M.hair, M.red, M.blue, M.trim, M.gold, M.steel, M.leather];
+const KMATS = { sahan: SMATS, ox: [M.bronze, M.gold, M.petal, M.dark, M.horn, M.maw], oxjaw: [M.bronze, M.tooth, M.tongue], kite: [M.gold, M.pale, M.red, M.dark, M.brass], lion: [M.redrock, M.redrock, M.bone, M.dark], mother: [M.skin, M.white, M.gold, M.bone, M.cloud], tender: [M.skin, M.ash, M.leather, M.steel], smith: [M.ash, M.dark, M.leather, M.steel, M.molten], smitharm: [M.ash, M.dark, M.leather, M.steel, M.molten], hand: [M.bone, M.red, M.gold], maw: [M.flesh, M.tooth, M.tongue, M.gold], mawlo: [M.flesh, M.tooth, M.tongue, M.gold], folk: [M.skin, M.red, M.hair, M.clay] };
 class Kit {
   constructor(st) { this.st = st; this.c = {}; }
-  mesh(n) { return this.c[n] || (this.c[n] = this.st.buf(new Geo().mesh(MESH[n], { mats: n[0] === 'h' ? HMATS : n === 'sahan' ? SMATS : [M.cloud], w: n === 'sahan' ? (p, m) => (m === M.blue || m === M.trim) ? smooth(.95, .42, p[1]) * .16 : 0 : null }))); }
-  ball() { return this.c.ball || (this.c.ball = this.st.buf((() => { const g = new Geo(); g.ball([0, 0, 0], 1, M.eye, { k: 22 }); return g; })())); }
-  lid() { return this.c.lid || (this.c.lid = this.st.buf((() => { const g = new Geo(); g.ball([0, 0, 0], 1, M.face, { k: 26 }); return g; })())); }
+  make(fn) { const l = this.st.log; this.st.log = null; const b = fn(); this.st.log = l; return b; } // shared by all scenes, so never thrown away
+  mesh(n, key = n, mats) { return this.c[key] || (this.c[key] = this.make(() => this.st.buf(new Geo().mesh(MESH[n], { mats: mats || KMATS[n] || (n[0] === 'h' && n !== 'hand' ? HMATS : [M.cloud]), w: n === 'sahan' ? (p, m) => (m === M.blue || m === M.trim) ? smooth(.95, .42, p[1]) * .16 : 0 : null })))); }
+  ball() { return this.c.ball || (this.c.ball = this.make(() => this.st.buf((() => { const g = new Geo(); g.ball([0, 0, 0], 1, M.eye, { k: 22 }); return g; })()))); }
+  lid() { return this.c.lid || (this.c.lid = this.make(() => this.st.buf((() => { const g = new Geo(); g.ball([0, 0, 0], 1, M.face, { k: 26 }); return g; })()))); }
 }
 // the lake: one flat sheet. Its look is made when the picture is put together
 function lake(st, items, R = 500) { const g = new Geo(); g.quad([[-R, 0, -R], [R, 0, -R], [R, 0, R], [-R, 0, R]], M.water, { n: [0, 1, 0] }); items.push({ b: st.buf(g), noMir: 1 }); }

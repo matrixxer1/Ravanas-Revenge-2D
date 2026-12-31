@@ -35,6 +35,7 @@ const SFX = {
   perfect: p => { tone({ f: 1320, f2: 660, d: .5, g: .14, pan: p }); noise({ f: 3000, f2: 700, d: .35, g: .12, pan: p, q: 3 }); },
   hurt: p => { tone({ f: 210, f2: 80, d: .18, g: .5, type: 'square', lp: 900, pan: p }); noise({ f: 600, d: .1, g: .4, pan: p }); },
   drink: p => { for (let i = 0; i < 3; i++) tone({ f: 420 + i * 60, f2: 700 + i * 80, d: .07, g: .16, t: AU.ctx.currentTime + i * .1, pan: p }); },
+  dodgeC: p => { tone({ f: 1500, d: .10, g: .2, type: 'triangle', pan: p }); tone({ f: 2000, d: .16, g: .22, type: 'triangle', t: AU.ctx.currentTime + .055, pan: p }); },
   glint: p => tone({ f: 2400, d: .09, g: .2, type: 'triangle', pan: p }),
   rasp: p => { tone({ f: 420, f2: 120, d: .5, g: .16, type: 'sawtooth', lp: 1100, pan: p }); noise({ f: 1500, f2: 500, d: .5, g: .12, pan: p, q: 3 }); },
   rumble: p => { tone({ f: 58, f2: 44, d: .9, g: .4, type: 'triangle', pan: p, a: .1 }); noise({ f: 90, d: .8, g: .4, type: 'lowpass', pan: p, a: .1 }); },

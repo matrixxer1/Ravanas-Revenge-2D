@@ -41,7 +41,7 @@ function hud() {
   const p = pl, x = 14, y = 12; const w1 = Math.round(maxHP() * .75), w2 = Math.round(maxSt() * .75);
   drawIcon('heart', x - 9, y - 6, 16); bar(x + 9, y, w1, 6, p.hp / maxHP(), 0xc8342e, 0x2a1220, p.ghp); drawIcon('breath', x - 8, y + 7, 14); bar(x + 9, y + 11, w2, 4, p.st / maxSt(), p.low && tick % 8 < 4 ? 0xe23b32 : 0x98b44c, 0x1a2620);
   { let xx = x - 8; for (const [v, n] of [[p.still, 'still'], [p.hush, 'silence'], [p.noCopy, 'image']]) if (v > 0) { drawIcon(n, xx, y + 23, 16, v < 120 && tick % 16 < 8 ? { dim: .5 } : {}); text('s', '' + Math.ceil(v / 60), xx + 18, y + 27, COL.teal, { ol: 1 }); xx += 34; } }
-  quickSlots(p); setHud();
+  quickSlots(p); setHud(); miniDraw();
   for (const f of foes) if (alive(f) && !f.def.boss && f.bar > 0 && !f.hide) { const [a, b] = uiP(f.x, f.y, f.z + (HTS[f.type] || 1.2)); if (f.def.copy) continue; bar(a - 13, b, 26, 2, f.hp / f.max, 0xc8342e); if (f.post > 0) bar(a - 13, b + 4, 26, 1, f.brk > 0 ? f.brk / 120 : f.post / f.pmax, 0xffd76a); }
   for (const e of fxs) if (e.k === 'num') { const [a, b] = uiP(e.x, e.y, e.z); text(e.big ? 'h' : 's', e.s, a, b - easeOut(e.t / e.l) * 14, e.c, { c: 1, ol: 1 }); }
   if (p.lock) { const [a, b] = near(p.lock, p.x, p.y), [u, v] = uiP(lerp(p.lock.x, a, .4), lerp(p.lock.y, b, .4), p.lock.z + (p.lock.type === 'ox' ? 1.9 : p.lock.type === 'king' ? 2.3 : p.lock.type === 'kite' ? (p.lock.alt || 1.2) : p.lock.type === 'crawler' || p.lock.type === 'crab' ? .55 : 1.1)), r = 3 + (tick % 40 < 20 ? 0 : 1); for (const [i, j] of [[-r, 0], [r, 0], [0, -r], [0, r]]) { rect(u + i - 1, v + j - 1, 3, 3, COL.ink); rect(u + i, v + j, 1, 1, 0xffffff); rect(u + i * .6, v + j * .6, 1, 1, 0xffd76a); } }

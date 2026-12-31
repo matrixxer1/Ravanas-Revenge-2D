@@ -1,6 +1,75 @@
 # Credits
 
-**Story, world, script and characters:** the Ravana's Revenge design book. Code, pixel art, music and sound effects were made with Claude.
+**Story, world, script and characters:** the Ravana's Revenge design book. Code, pixel art and the 3D menu scene were made with Claude.
+
+**Music:** all songs by [HoliznaCC0](https://freemusicarchive.org/music/holiznacc0/), CC0 1.0 (free for any use). The files in `music` are cut to loop and set to one loudness.
+
+| Where | Song |
+| --- | --- |
+| Area 1 | [Ocean Breeze ( LoFi , Ukulele , Peaceful )](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ocean-breeze-lofi-ukulele-peaceful-mp3/) |
+| Area 2 | [Cold (Salt) Water](https://freemusicarchive.org/music/holiznacc0/ocean-memory-lo-fi-chill/cold-salt-water/) |
+| Area 3 | [Faded in the Sunlight](https://freemusicarchive.org/music/holiznacc0/summer-air-lo-fi/faded-in-the-sunlight/) |
+| Area 4 | [Ghosts](https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/ghosts-1/) |
+| Area 6 | [Tanuki](https://freemusicarchive.org/music/holiznacc0/nature-spirit/tanuki/) |
+| Area 7 | [Transient ( LoFi , Nostalgic )](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/transient-lofi-nostalgic-mp3/) |
+| Area 8 | [Tsukumogami](https://freemusicarchive.org/music/holiznacc0/nature-spirit/tsukumogami/) |
+| Area 9 | [Ancient Memories](https://freemusicarchive.org/music/holiznacc0/forager/ancient-memories/) |
+| Area 11 | [Yuki-onna](https://freemusicarchive.org/music/holiznacc0/nature-spirit/yuki-onna/) |
+| Area 12 | [Forgotten Keep Sakes ( LoFi , Sad )](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/forgotten-keep-sakes-lofi-sad-mp3/) |
+| Area 13 | [Yesterday](https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/yesterday-1/) |
+| Area 14 | [Nocturnal](https://freemusicarchive.org/music/holiznacc0/horseless-headman-halloween-beats/nocturnal/) |
+| The Gate Ox | [WOLF](https://freemusicarchive.org/music/holiznacc0/after-dark/wolf-1/) |
+| The Gilt Kite | [SomeWhere In The Dark](https://freemusicarchive.org/music/holiznacc0/orphaned-media-pt-2/somewhere-in-the-dark/) |
+| The Bell Mother | [Floor 3](https://freemusicarchive.org/music/holiznacc0/gamer-soundtrack-haunted-mansion/floor-3/) |
+| Ravana | [Serial](https://freemusicarchive.org/music/holiznacc0/after-dark/serial-1/) |
+| After a boss | [Fire Place](https://freemusicarchive.org/music/holiznacc0/winter-lofi/fire-place/) |
+| Story scenes | [Quiet Village 3](https://freemusicarchive.org/music/holiznacc0/gamer-soundtrack-quiet-towns/quiet-village-3/) |
+| Dark story scenes | [Halloween Soundscape](https://freemusicarchive.org/music/holiznacc0/horseless-headman-halloween-beats/halloween-soundscape/) |
+| Ending | [Cave 4](https://freemusicarchive.org/music/holiznacc0/gamer-soundtrack-caves/cave-4/) |
+
+**Sounds:** real recordings from [Freesound](https://freesound.org), all CC0 1.0, found through the FSD50K collection. They were cut, layered and shifted in pitch for the game. Sahan's grunts are one person, Halgrimm. The numbers are Freesound sound numbers.
+- Abyssmal: slashkut.wav (35213)
+- adcbicycle: 1.wav (13853), 21.wav (13873)
+- BuddyGuyTrask: Various Slaps.wav (326954)
+- deleted_user_6479820: Swish Toss (402657), Sword Movement Single 3 (395264), Whip Crack Swish (394099)
+- Dr. Macak: ding.wav (434627)
+- Drkvixn91: Sigh_3_Male (318088)
+- EpicWizard: Water_Paddle_heavy_025.wav (316570)
+- FrogPrince79: RippingCloth2.wav (172624)
+- garynoden: satisfiedSigh.wav (334061)
+- gibarroule: Cow Scream (365134)
+- giddster: Water + glass bottle, sloshing 4 (386432), Water splash & drops 2 (386440), Water splash & drops 3 (387949)
+- Halgrimm: human grunts 2 (218894), human grunts 3 (218895)
+- ihitokage: Woosh 6 (395341)
+- Inkahootz81: Small stream (388733)
+- JarredGibb: Church Clock Strikes 1.wav (219047), Cow - Moo (distant) - 96kHz.wav (233145)
+- jawbutch: Knife Swish 1.wav (344403)
+- jodybruchon: Bicycle - rear hub ratchet clicking.wav (433861)
+- juryduty: dragonroar.wav (185069)
+- kijjaz: 20161230 Kijjaz - Pattaya Beach - Far 02 (372020)
+- kingsrow: Whoosh.wav (181577)
+- Kodack: Short Ripping Sound (256307)
+- kvgarlic: CricketFallEveningNov2011.wav (134772)
+- luckylittleraven: Harp Short 12.wav (415449)
+- monte32: Wind_Chime_Monte_00.wav (361427)
+- Pinball_Wiz: Sword Swipes (380488)
+- PureAudioNinja: Electricity 4 (341612)
+- qubodup: swosh swinging sword 37.flac (60024)
+- Reitanna: weird screech.wav (252257)
+- Remedial: Cannon 808'd kick.wav (135549)
+- rezidentevil: hard breath.wav (396048)
+- ryancacophony: singing bell hit 1.wav (202018)
+- s-light: Thunder big (414050)
+- saeho90: Horse walk with shoes (345656)
+- Samulis: Cello Section - vibrato sustain - B2 (susvib_B1_v1_1.wav) (372815), Cello Section - vibrato sustain - D3 (susvib_D2_v1_1.wav) (372819), Cello Section - vibrato sustain - E2 (susvib_E1_v1_2.wav) (372822), Gong (gong_hit_mf.wav) (375533), Windchimes (windchimes_desc1.wav) (375627)
+- suonidigenova: Bell_5_times.wav (55033)
+- SuzyFox: Singing bowl (280206)
+- tlcolbe: Head dunk into bathtub_big water splash.wav (406665)
+- weaveofkev: Adding Machine Hand Crank (396467)
+- Wizage: clean wet gulps.wav (418853)
+- Yoyodaman234: Metal Shed Door Close 1 (334683)
+
+The lamp sound also has a few seconds of "Ocean Breeze" by HoliznaCC0 in it. The rest of the sounds are made in code.
 
 **Voices:** computer generated, not recordings of people performing the game.
 - Pocket TTS by Kyutai, model weights under CC BY 4.0

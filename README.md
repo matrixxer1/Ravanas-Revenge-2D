@@ -6,7 +6,7 @@ This is the pixel version. The 3D game is a separate project.
 
 ## Play
 
-Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Everything is inside that one file, so it works offline with nothing to install. Your progress is saved in the browser.
+Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Keep the `music` folder next to it, because the songs are in there. It works offline with nothing to install, and without the folder the game still plays, only without music. Your progress is saved in the browser.
 
 | Action | Keyboard | PlayStation pad |
 | --- | --- | --- |
@@ -35,6 +35,8 @@ Story lines wait for you: press E, click, or press Cross to go on. The first pre
 At an oil lamp your ferryman stands in the middle with his eight slots around him: weapon, armour, super, upgrade, two charms, travel and leave. Choose a slot and everything that fits it opens in a grid beside him, which scrolls when it gets long. Move the cursor to try something on, press E to equip it.
 
 Gear gets stronger and looks stronger from region to region. Region 1 is plain straw, cloth and iron. Region 2 is red lacquer and gold. Region 3 glows and moves: lightning, signs, fire, rain and a turning halo.
+
+The main menu is a real 3D scene drawn as pixel art: Sahan on the jetty in front of Ravana's ten faces, with the menu painted on a torn sail. It changes as you go. After each boss more faces fall asleep and the weather calms. It needs WebGL 2. Without it you get the older menu.
 
 Press M for a map of the place you are in. It fills in as you walk.
 

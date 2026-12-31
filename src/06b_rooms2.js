@@ -113,7 +113,7 @@ Object.assign(GEO, {
     for (const x of [16.6, 13.8, 11, 8.2, 5.4]) for (const y of [7.4, 12.6]) { const c = cov(R, x, y, .62); } R.seg(2.2, 3.2, 4.2, 3.2, 1.3); R.col(19.4, 4.4, .16); R.col(10.6, 4.4, .16); for (const [x, y] of [[19, 15], [22.6, 15], [22.6, 11.9], [19, 11.9]]) R.col(x, y, .1);
     if (!F.stage) { // the cold kiln, bricked up behind the east wall
       R.rect(7, -.2, 9, 1.05, .3, 'slate', { solid: 0 });
-      R.prop(() => { ell([8, -13.4, .3], AX, AY, AZ, 1.7, 1.5, 2.3, C.iron, (X, Y, Z, v, d) => Y > -12.9 && abs(X - 8) < .5 && Z < 1.4 ? pick(C.dark, .15, d) : MAT.brick.s(X, Y, Z, v - .1, d)); for (const [a, b, r] of [[4.6, -11.8, .5], [11.6, -6.8, .36]]) greatBell([a, b, .8], [.2, .3, -.9], r); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ell([8 + Math.cos(a) * 4.2, -9.4 + Math.sin(a) * 4.0, .3], AX, AY, AZ, .35, .25, .10, C.grey); } }); R.col(8, -13.4, 1.7); R.col(4.6, -11.8, .55); R.col(11.6, -6.8, .4); BIG.C4.dress(R, F);
+      R.prop(() => { ell([8, -13.4, .3], AX, AY, AZ, 1.7, 1.5, 2.3, C.iron, (X, Y, Z, v, d) => Y > -12.9 && abs(X - 8) < .5 && Z < 1.4 ? pick(C.dark, .15, d) : MAT.brick.s(X, Y, Z, v - .1, d)); for (const [a, b, r] of [[4.6, -11.8, .5], [11.6, -6.8, .36]]) greatBell([a, b, .8], [.2, .3, -.9], r); for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; ell([8 + Math.cos(a) * 4.2, -9.4 + Math.sin(a) * 4.0, .3], AX, AY, AZ, .35, .25, .10, C.grey); } }); R.col(8, -13.4, 1.7); R.col(4.6, -11.8, .55); R.col(11.6, -6.8, .4); BIG.C4.dress(R, F); shrineFront(R);
       }
     return R; },
   C5(F) { // the open court, 22 m across

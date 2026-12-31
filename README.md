@@ -135,6 +135,7 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/09i_court.js`, `src/09j_big2.js` | Palace people, the mixed animals, and what is hidden in Region 2 |
 | `src/06i_temple.js` | The temple kit: torn floors, painted walls, halls, bell towers, gates, carpets and carvings |
 | `src/06j_big3.js`, `src/09l_big3.js` | Region 3 laid out with it, and what is hidden there |
+| `src/06k_shrine.js` | The red and gold shrine door from area 14 to the Bell Mother |
 | `src/06h_big3.js` | Smaller Region 3 props: altars, vats, mask poles, ropes |
 | `src/09k_faith.js`, `src/09m_dread.js` | The bell worshippers, their threads and animals, and the eyes in the dark |
 | `src/08h_leap.js` | Leaping, timed stones, falling planks, swinging bells and the thread lock |
@@ -205,6 +206,7 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python seen.py all 80` | How much of each lamp, chest, ring, trader and person the camera can see. Lists what is under 80 % |
 | `python folkseen.py all` | People and animals hidden by scenery, before and after everything is solved |
 | `python ringway.py` | No ring stands in the only way through |
+| `python shrinewalk.py` | The shrine door of area 14 opens, lets him walk in and out, and leaves the hollow wall beside it free |
 | `python dodgesup.py` | A perfect dodge fills a third of the super |
 | `python dodgecue.py` | Dodging on the flash gives a perfect dodge, for 23 attacks |
 | `python puz.py` | Solves the puzzles above by hand and checks each outcome |

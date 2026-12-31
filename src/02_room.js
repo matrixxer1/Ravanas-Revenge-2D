@@ -67,6 +67,7 @@ class Room {
     for (let py = 0; py < T.h; py++) for (let px = 0; px < T.w; px++) {
       const i = py * T.w + px, zp = T.z[i]; if (zp < -45) continue; const u = (py + T.oy + .5 + zp) / 8, d = (px + T.ox + .5) / 16, X = (u + d) / 2, Y = (u - d) / 2, Z = zp / VZ; let s = 0;
       if (this.dark && this.dark(X, Y, Z)) s = 1; else { let t = .16 + (BAY[(py & 3) << 2 | px & 3] + .5) * .1; for (let k = 0; k < 40 && !s; k++) { const z = Z + t * sl + .05; if (z > zm) break; const a = (X + lx * t + mx) * S | 0, b = (Y + ly * t + my) * S | 0; if (a < 0 || b < 0 || a >= nx || b >= ny) break; const q = b * nx + a; if (sh[q] > z + .02 || (z > c0[q] && z < c1[q] && !T.k[i])) s = 1; t += .1 + k * .012; } }
+      if (this.lit && this.lit(X, Y, Z)) continue; // firelight reaches it from the front, whatever stands in the sun's way
       if (s) T.c[i] = T.s[i];
       let ao = 0; for (let k = 0; k < 4; k++) { const a = (X + [.3, -.3, .3, -.3][k] + mx) * S | 0, b = (Y + [.3, .3, -.3, -.3][k] + my) * S | 0; if (a >= 0 && b >= 0 && a < nx && b < ny && sh[b * nx + a] > Z + .3) ao++; }
       if (ao && ao / 4 + BAY[(py & 3) << 2 | px & 3] * .5 > .3) T.c[i] = mulc(T.c[i], .8);

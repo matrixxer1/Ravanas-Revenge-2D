@@ -81,9 +81,9 @@ There are 10 weapons and 10 pieces of armour. Five weapons have a piece of armou
 | Storm Urumi, Rain Mantle | Every fifth blow that lands calls down lightning, which jumps to two more creatures |
 | Weaver's Needle, Thread Shroud | Every blow sews a thread, and a heavy attack drags everything sewn to your blade |
 | Night Scythe, Coat of Ten Faces | Up to three masks, not two. They bite what you hit, and scream when they break |
+| Bell Cleaver, Halo Mail | Every blow lights one of ten signs, and with all ten lit a heavy attack brings down a burning bell |
 
 The Coat of Ten Faces works with any weapon. Five marks wake a mask, which circles you and takes one whole blow. A kill fills one mark. A perfect parry, a perfect dodge or a fully charged heavy attack that lands fills two.
-| Bell Cleaver, Halo Mail | Every blow lights one of ten signs, and with all ten lit a heavy attack brings down a burning bell |
 
 | Difficulty | Time to parry | Time for a perfect dodge | Damage you take |
 | --- | --- | --- | --- |

@@ -184,6 +184,8 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python ray.py` | Each sunbeam opens its lock, then goes out and stays out |
 | `python ray2.py` | The ray puzzle played by hand: no ray in the yard during the fight, after dying, or after loading |
 | `python seen.py all 80` | How much of each lamp, chest, ring, trader and person the camera can see. Lists what is under 80 % |
+| `python folkseen.py all` | People and animals hidden by scenery, before and after everything is solved |
+| `python ringway.py` | No ring stands in the only way through |
 | `python dodgecue.py` | Dodging on the flash gives a perfect dodge, for 23 attacks |
 | `python puz.py` | Solves the puzzles above by hand and checks each outcome |
 | `python lampout.py` | You can walk away from every lamp you wake at |

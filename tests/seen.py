@@ -13,9 +13,13 @@ JSF=r"""()=>{
   for(const a of actors.filter(a=>a.m==='pedlar'))P('trader','pedlar',a.x,a.y,()=>{let q;comp=()=>{q=q||shade()};try{drawActor(a)}finally{comp=c0}return q||[0,0]});
   for(const q of portals)P('ring',q.name||'',q.x,q.y,()=>{let n=0,v=0;for(let k=0;k<40;k++)for(const m of [.4,.75,1]){const a=k/40*TAU,x=q.x+Math.cos(a)*q.r*m,y=q.y+Math.sin(a)*q.r*m,X=Math.round((x-y)*16)-camX,Y=Math.round((x+y)*8-q.z*VZ)-camY;if(X<2||Y<2||X>=W-2||Y>=H-2)continue;n++;if(max(FZ[Y*W+X],EZ[Y*W+X])<=q.z*VZ+9)v++;}return [n,v]});
   for(const a of acts){if(a.x===undefined)continue;let l='';try{l=typeof a.label==='function'?a.label():a.label}catch(e){}if(lights.some(q=>q.lamp&&hyp(q.x-a.x,q.y-a.y)<.8)||chests_.some(c=>hyp(c.x-a.x,c.y-a.y)<.8)||/pedlar/.test(l))continue;const w=actors.find(q=>hyp(q.x-a.x,q.y-a.y)<.5&&q.vis!==0);P(w?'person':'thing',l+(a.on&&!a.on()?' (later)':''),a.x,a.y,()=>{if(w){let q;comp=()=>{q=q||shade()};try{drawActor(w)}finally{comp=c0}if(q&&q[0])return q}return post(a.x,a.y,R.hAt(a.x,a.y),min(1.2,(a.ih||1.75)-.4),.1)})}
+  // people with nothing to say count too
+  for(const a of actors)if(a.life&&a.m!=='pedlar'&&a.vis!==0&&!acts.some(q=>q.x!==undefined&&hyp(q.x-a.x,q.y-a.y)<.5))P('silent',a.m,a.x,a.y,()=>{let q;comp=()=>{q=q||shade()};try{drawActor(a)}finally{comp=c0}return q||[0,0]});
   pl.gone=0;return out};return 1}"""
+# python3 seen.py AREAS LIMIT done   also: how it looks once every wave is beaten and every puzzle is solved
+DONE={k:1 for k in 'loom clue hollow c1br c4br pans cist cutB2 pwom petal work wall leafDoor hoist hall court yard sunB1 shortB1 shutter ladder reedGate plank plank3 towerOpen fk_pil fk_bell fk_nave fk_hall fk_cloth fk_pup fk_choir fk_cast'.split()}
 async def f(pg,shot,errs):
     await pg.evaluate("TEST.hold=1;1"); await pg.evaluate(JSF); lim=int(sys.argv[2]) if len(sys.argv)>2 else 80
     for r in (sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1]!='all' else ['A1','A2','A3','A4','A5','B1','B2','B3','B4','B5','C1','C2','C3','C4','C5']):
-        o=await pg.evaluate("(r)=>SEEN(r,{})",r); bad=sorted([q for q in o if q[4]<lim],key=lambda q:q[4]); print(r,len(o),'checked, below',lim,'%:'); [print('   ',*q[:5],'%') for q in bad]
-asyncio.run(session(f,1440,810))
+        o=await pg.evaluate("([r,f])=>SEEN(r,f)",[r,DONE if 'done' in sys.argv else {}]); bad=sorted([q for q in o if q[4]<lim],key=lambda q:q[4]); print(r,len(o),'checked, below',lim,'%:'); [print('   ',*q[:5],'%') for q in bad]
+if __name__=='__main__': asyncio.run(session(f,1440,810))

@@ -110,3 +110,4 @@ const R3 = {
 };
 CHM.knot = { n: 'Leaper\'s Knot', d: 'A rope end someone held on to. Every dodge and every leap costs 6 less stamina.', rg: 3 };
 ICO.knot = () => { iRod([[4, 27], [9, 20], [14, 14], [20, 11], [24, 14], [22, 19], [16, 20], [11, 16], [11, 10], [16, 6], [22, 5], [28, 4]], 2.3, 2.1, C.coir); iRod([[9, 20], [14, 14], [20, 11]], .8, .8, C.cream); iRod([[4, 27], [2.6, 29.6]], 1.2, .5, C.coir); iRod([[4, 27], [5.6, 30]], 1.1, .5, C.coir); iRod([[13, 21.4], [18, 21.4]], 1.6, 1.6, C.crim); };
+ICO.wire = () => { for (const [r, y] of [[11, 17], [8, 15], [5, 13]]) for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, b = (k + 1) / 18 * Math.PI * 2; iRod([[16 + Math.cos(a) * r, y + Math.sin(a) * r * .55], [16 + Math.cos(b) * r, y + Math.sin(b) * r * .55]], 1.3, 1.3, C.gold); } iRod([[26, 18], [29, 25], [24, 29]], 1.2, .8, C.gold); iRod([[16, 6], [16, 11]], .9, .9, C.white); };

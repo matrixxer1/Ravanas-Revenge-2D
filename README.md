@@ -52,6 +52,20 @@ Region 3 is tougher. In each of its four wide areas, one group has four waves, a
 
 25 chests are sealed: eight in Region 1, eight in Region 2 and nine in Region 3. A chest opens once every wave of the group guarding it is beaten, and it always holds a weapon, a piece of armour or a charm.
 
+### What the puzzles do
+
+Every puzzle has an outcome. Most lead to a weapon, a hidden boss, a rescue or a shortcut. These ones are easy to miss:
+
+| Puzzle | Outcome |
+| --- | --- |
+| Nila's cord, area 1 | Pull it twice, quickly. A bag with 40 Shells slides down the line |
+| Three scratches, area 9 | In the fight with the Gilt Kite, chalk marks the safe side of each stone block when it opens its mirrors |
+| Bronze spoons, area 12 | Three true doors give 45 Shells and cross out the false ones |
+| White notches, area 12 | Ravana stays open half as long again after his tenth voice |
+| Loom, area 13 | The Rain Mantle, and a ring back to the first lamp of area 11 |
+| Woven strip, area 13 | The order for the four red threads. The next one to cut glows gold |
+| Clay model, area 14 | It lights a hollow wall. Break it for the Founder's Wire: 30% more damage while Ravana stands open |
+
 ### Pairs
 
 There are 10 weapons and 10 pieces of armour. Five weapons have a piece of armour made for them, and wearing both gives you an extra ability.
@@ -171,6 +185,9 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python ray2.py` | The ray puzzle played by hand: no ray in the yard during the fight, after dying, or after loading |
 | `python seen.py all 80` | How much of each lamp, chest, ring, trader and person the camera can see. Lists what is under 80 % |
 | `python dodgecue.py` | Dodging on the flash gives a perfect dodge, for 23 attacks |
+| `python puz.py` | Solves the puzzles above by hand and checks each outcome |
+| `python lampout.py` | You can walk away from every lamp you wake at |
+| `python arr.py` | Every ring puts you down in a free spot |
 | `python pmenu.py` | Every word in every pause scene, by keyboard |
 | `python whole.py 1` | The whole game, start to finish. 0, 1 or 2 is the difficulty |
 | `python quiet.py` | How many voices and sounds play beside worshippers, in a fight, and while falling again and again |

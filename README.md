@@ -6,7 +6,7 @@ This is the pixel version. The 3D game is a separate project.
 
 ## Play
 
-Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Keep the `music` folder next to it, because the songs are in there. It works offline with nothing to install, and without the folder the game still plays, only without music. Your progress is saved in the browser.
+Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Keep the `music` folder and `models.js` next to it. The songs are in the folder, and `models.js` holds the finest models of the pause scenes. It works offline with nothing to install. Without them the game still plays, only without music and with simpler models. Your progress is saved in the browser.
 
 | Action | Keyboard | PlayStation pad |
 | --- | --- | --- |
@@ -24,7 +24,9 @@ Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Keep the `music` folder next t
 
 The first two baskets teach you to parry and dodge, with time stopped before each step. Press Esc to skip the lesson. The game asks first.
 
-Hints, items found and talk you start with E appear in one small box in the top right corner. Close it with X or a click. Talk also closes when you walk away. Options, Large text makes it bigger.
+When you get an item, Sahan holds it up, looks at it and tucks it into his sash, and a wide card at the bottom of the screen says what it does.
+
+Hints and talk you start with E appear in one small box in the top right corner. Close it with X or a click. Talk also closes when you walk away. Options, Large text makes it bigger.
 
 Everything people say to each other shows in a small bubble over their heads. The camera stays with you.
 
@@ -38,7 +40,7 @@ Gear gets stronger and looks stronger from region to region. Region 1 is plain s
 
 The main menu is a real 3D scene drawn as pixel art: Sahan on the jetty in front of Ravana's ten faces, with the menu painted on a torn sail. It changes as you go. After each boss more faces fall asleep and the weather calms. It needs WebGL 2. Without it you get the older menu.
 
-The pause menu is a 3D scene too, a different one for each of the 15 areas and one for Ravana. The six words (Resume, Journal, I'm stuck, Options, Controls, Save and quit) are part of the scene: burned into an oar, woven into cloth, poured in bronze. While you fight a hidden boss, that boss is in the scene.
+The pause menu is a 3D scene too, a different one for each of the 15 areas and one for Ravana. The six words (Resume, Journal, I'm stuck, Options, Controls, Save and quit) are part of the scene: burned into an oar, woven into cloth, poured in bronze. While you fight a hidden boss, that boss is in the scene. Look around with the mouse or the right stick. On a phone you look by tilting it, where the browser allows motion sensors (the page has to come from an https address, and iPhones ask first). The game has no touch buttons, so on a phone you need a pad or a keyboard to play.
 
 Press M for a map of the place you are in. It fills in as you walk. The pedlar also sells a small map for the corner of the screen, for 420 Shells. Options can hide it.
 
@@ -61,10 +63,13 @@ Every puzzle has an outcome. Most lead to a weapon, a hidden boss, a rescue or a
 | Nila's cord, area 1 | Pull it twice, quickly. A bag with 40 Shells slides down the line |
 | Three scratches, area 9 | In the fight with the Gilt Kite, chalk marks the safe side of each stone block when it opens its mirrors |
 | Bronze spoons, area 12 | Three true doors give 45 Shells and cross out the false ones |
-| White notches, area 12 | Ravana stays open half as long again after his tenth voice |
-| Loom, area 13 | The Rain Mantle, and a ring back to the first lamp of area 11 |
+| Loom, area 13 | The Rain Mantle, and red covered stairs down to the first lamp of area 11 |
 | Woven strip, area 13 | The order for the four red threads. The next one to cut glows gold |
 | Clay model, area 14 | It lights a hollow wall. Break it for the Founder's Wire: 30% more damage while Ravana stands open |
+
+### After the credits
+
+A gate of still water stands in area 15. Step up to it to fight any boss you have beaten again, hidden ones too, on the difficulty you choose. You go there at once and come back when it is over. Nothing you do in there changes your save, except a small mark in the gate for each win.
 
 ### Pairs
 
@@ -145,8 +150,12 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/09h_tutor.js` | The parry and dodge lesson |
 | `src/10e_dodge.js` | The flash and chime that tell you when to dodge |
 | `src/10f_mini.js` | The small map in the corner |
+| `src/10i_got.js` | Holding up an item you just got, and its card |
+| `src/10j_look.js` | Looking around in the pause scenes with the mouse, the stick or a phone |
+| `src/10k_again.js` | The gate of still water, where you fight bosses again |
 | `src/12a_scene_eng.js` to `src/12z_scene_end.js` | The 3D pixel engine, the main menu and the 16 pause scenes |
-| `sculpt/` | The scripts that shaped the 3D figures |
+| `sculpt/` | The scripts that shaped the 3D figures. `hd_all.py` makes `models.js` from pictures. Its input pictures and AI models are not included, so the paths at the top of each script need changing before you run it |
+| `models.js` | The finest pause scene models: Sahan, Gate Ox, Gilt Kite and Ravana |
 | `voice/` | 284 recorded lines and grunts, with their timings |
 | `assets/` | Colour palette, pixel fonts and packed 3D models |
 | `build.py` | Joins all of the above into the one HTML file |
@@ -178,6 +187,8 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python ruin.py` | The special items stun each boss at the right moment only |
 | `python reg1.py` | Region 1 start to finish with every side path. Add `1 '{"skip":1}'` for the main road only |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
+| `python again.py` | Every boss through the gate of still water, and the save afterwards |
+| `python stairs.py` | The red stairs between areas 11 and 13, both ways |
 | `python bugs16.py` | Sixteen old bugs in saves, charms, lamps, chests and boss scenes stay fixed |
 | `python sets.py` | Every rule of the five pairs |
 | `python setfuzz.py` | Random fights with every pair, checking that nothing leaves the ground |

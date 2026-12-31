@@ -82,3 +82,8 @@ The chime for a perfect dodge is made from the parry and dodge recordings above.
 - Tiny5, The Tiny5 Project Authors
 - Jersey 15, The Soft Type Project Authors
 - Playfair Display, The Playfair Display Project Authors
+
+**Fine models of the pause scenes** (`models.js`): made from the paintings in the game's own design booklet.
+- Sahan's head: shape made with Hunyuan3D-2mini by Tencent, under the Tencent Hunyuan 3D Community License. That licence does not cover the European Union, the United Kingdom and South Korea, so check it before you release the game there. To leave the model out, delete `sahan` from `sculpt/hd_all.py` and build `models.js` again. The scene then uses the simpler figure.
+- The front view of Sahan's face that the model is painted with: made from the booklet's portrait with an image model through ElevenLabs.
+- Gate Ox, Gilt Kite and Ravana: depth estimated with Depth Anything V2 Small, Apache License 2.0.

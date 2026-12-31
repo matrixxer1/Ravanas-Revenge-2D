@@ -5,7 +5,7 @@ function bossEnd() { // the guardian comes apart, then its scene plays
   endT--; for (const f of foes) f.dt = (f.dt || 0) + 1; const o = foes.find(f => f.def.boss && !f.def.copy); if (o && endT % 8 === 0 && endT > 30) burst(o.x + rnd(-1, 1), o.y + rnd(-1, 1), rnd(1, 2.4), 8, o.type === 'ox' ? [0xffd76a, 0xe8f8e8, 0x4f9080] : o.def.col, { v: .06, up: .09 });
   if (endT === 0) { const g = endG || 'ox'; endG = null; afterBoss(g); return; }
   camUpdate(); partTick(); }
-function afterBoss(g) { const paid = () => { S.due = 0; }, back = (...p) => { paid(); enterRoom(...p); pl.hp = maxHP(); pl.st = maxSt(); mode = 'play'; };
+function afterBoss(g) { if (AGN) { agnEnd(1); return; } const paid = () => { S.due = 0; }, back = (...p) => { paid(); enterRoom(...p); pl.hp = maxHP(); pl.st = maxSt(); mode = 'play'; };
     if (g === 'king') playCine('count', () => { S.F.creditSeen = 1; paid(); save(); credits(); });
     else if (g === 'ox') { freshOx = 1; enterRoom('A5', 9, 15.4, 0); playCine('mouth', () => { back('A5', 9, 15.4, 0); goalSay(); gain('The first ring', 'Taken from the Gate Ox. You have 5 more stamina.', 'ring1'); save(); }); }
     else if (g === 'kite') { enterRoom('B5', 12.2, 14.6, -2.3); playCine('maker', () => { back('B5', 11, 4.6, -1.8); goalSay(); gain('The second ring', 'Taken from the Gilt Kite. You can lock on from 2 m further away.', 'ring2'); save(); }); }

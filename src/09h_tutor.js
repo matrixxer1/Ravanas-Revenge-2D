@@ -20,7 +20,7 @@ const LESSON = {
   fly2: { ic: 'dodge', t: 'Get ready', s: 'Not yet...', run: 1, until: f => f.st === 'act' && (dTo(f) < 1.25 || f.t >= 7), next: 'dodge' },
   dodge: { ic: 'dodge', t: 'Dodge now!', s: 'At the last moment, step through the strike. Hold a direction to choose where you go.', key: 'dodge', lab: 'Dodge', now: 1, go(f) { const d = inp.dir(), y = dirTo(f) + Math.PI; let m = d[0] || d[1] ? d : null; if (!m) { for (const u of [1.5, -1.5, 2.2, -2.2, .8]) { const q = [Math.cos(y + u), Math.sin(y + u)]; if (R.free(pl.x + q[0] * 1.6, pl.y + q[1] * 1.6, pl.gz)) { m = q; break; } } m = m || [Math.cos(y + Math.PI), Math.sin(y + Math.PI)]; } pl.inv = 0; begins('dodge', { d: m, x0: pl.x, y0: pl.y, back: false }); pl.yaw = Math.atan2(m[1], m[0]); pl.t = 4; hitPl(1, { kind: 'parry', x: f.x, y: f.y }); f.done = true; if (!OPT.calm) slow = 44; step_('show2'); } },
   show2: { run: 1, quiet: 1, n: 46, next: 'told2' },
-  told2: { ic: 'dodge', t: 'Perfect dodge', s: 'A pale shadow stays behind and the world slows down. You also get some stamina back.', go(f) { go(f, 'rec'); f.wait = 900; step_('heavy'); } },
+  told2: { ic: 'dodge', t: 'Perfect dodge', s: 'The world slows down. You get some stamina back, and a third of your super.', go(f) { go(f, 'rec'); f.wait = 900; step_('heavy'); } },
   heavy: { ic: 'heavy', t: 'Heavy attack', s: 'Now hit it hard. Slow, but it breaks a guard far faster. Hold the button for an even harder blow.', key: 'heavy', lab: 'Heavy', go(f) { tut.hold = 0; pl.act = null; pl.st = maxSt(); pl.lock = f; tryAct('heavy'); step_('free2'); } },
   free2: { ic: 'heavy', t: 'Heavy attack', s: 'Finish it with a heavy attack.', run: 1, until: f => f.dead, next: 'end' },
   end: { run: 1, quiet: 1, n: 40, go2() { tutEnd(1); return true; } },

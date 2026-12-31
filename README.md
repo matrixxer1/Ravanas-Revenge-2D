@@ -44,7 +44,7 @@ The pause menu is a 3D scene too, a different one for each of the 15 areas and o
 
 Press M for a map of the place you are in. It fills in as you walk. The pedlar also sells a small map for the corner of the screen, for 420 Shells. Options can hide it.
 
-An attack you cannot parry marks the ground red. When the red flashes and chimes, dodge. That is the moment for a perfect dodge.
+An attack you cannot parry marks the ground red. When the red flashes and chimes, dodge. That is the moment for a perfect dodge. Each one gives back some stamina and fills a third of your super.
 
 ## Fights and difficulty
 
@@ -205,6 +205,7 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python seen.py all 80` | How much of each lamp, chest, ring, trader and person the camera can see. Lists what is under 80 % |
 | `python folkseen.py all` | People and animals hidden by scenery, before and after everything is solved |
 | `python ringway.py` | No ring stands in the only way through |
+| `python dodgesup.py` | A perfect dodge fills a third of the super |
 | `python dodgecue.py` | Dodging on the flash gives a perfect dodge, for 23 attacks |
 | `python puz.py` | Solves the puzzles above by hand and checks each outcome |
 | `python lampout.py` | You can walk away from every lamp you wake at |

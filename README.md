@@ -40,7 +40,7 @@ Gear gets stronger and looks stronger from region to region. Region 1 is plain s
 
 The main menu is a real 3D scene drawn as pixel art: Sahan on the jetty in front of Ravana's ten faces, with the menu painted on a torn sail. It changes as you go. After each boss more faces fall asleep and the weather calms. It needs WebGL 2. Without it you get the older menu.
 
-The pause menu is a 3D scene too, a different one for each of the 15 areas and one for Ravana. The six words (Resume, Journal, I'm stuck, Options, Controls, Save and quit) are part of the scene: burned into an oar, woven into cloth, poured in bronze. While you fight a hidden boss, that boss is in the scene. The scenes are built and drawn beside the game, in a thread of their own, so pausing and changing areas do not wait for them. Look around with the mouse or the right stick. On a phone you look by tilting it, where the browser allows motion sensors (the page has to come from an https address, and iPhones ask first). The game has no touch buttons, so on a phone you need a pad or a keyboard to play.
+The pause menu is a 3D scene too, a different one for each of the 15 areas and one for Ravana. The six words (Resume, Journal, I'm stuck, Options, Controls, Save and quit) are part of the scene: burned into an oar, woven into cloth, poured in bronze. While you fight a hidden boss, that boss is in the scene. The scenes are built and drawn beside the game, in a thread of their own, so pausing and changing areas do not wait for them. On a slow device, set Options, Pause screen to Still: the scene is then one picture, drawn again only when you choose another word. Look around with the mouse or the right stick. On a phone you look by tilting it, where the browser allows motion sensors (the page has to come from an https address, and iPhones ask first). The game has no touch buttons, so on a phone you need a pad or a keyboard to play.
 
 Press M for a map of the place you are in. It fills in as you walk. The pedlar also sells a small map for the corner of the screen, for 420 Shells. Options can hide it.
 
@@ -215,6 +215,7 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python arr.py` | Every ring puts you down in a free spot |
 | `python pmenu.py` | Every word in every pause scene, by keyboard |
 | `python pmouse.py` | The same with the mouse, and a real click |
+| `python pstill.py` | The still pause screen: nothing is drawn while it rests, and one picture for each word you choose |
 | `python pthread.py` | The pause menus as a player gets them: the game running, real keys and a real mouse |
 | `python whole.py 1` | The whole game, start to finish. 0, 1 or 2 is the difficulty |
 | `python quiet.py` | How many voices and sounds play beside worshippers, in a fight, and while falling again and again |

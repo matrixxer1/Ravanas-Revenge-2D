@@ -21,6 +21,7 @@
 | The Gate Ox | [WOLF](https://freemusicarchive.org/music/holiznacc0/after-dark/wolf-1/) |
 | The Gilt Kite | [SomeWhere In The Dark](https://freemusicarchive.org/music/holiznacc0/orphaned-media-pt-2/somewhere-in-the-dark/) |
 | The Bell Mother | [Floor 3](https://freemusicarchive.org/music/holiznacc0/gamer-soundtrack-haunted-mansion/floor-3/) |
+| Hidden bosses | [Way Of The Samurai](https://freemusicarchive.org/music/holiznacc0/orphaned-media-pt-2/way-of-the-samurai/) |
 | Ravana | [Serial](https://freemusicarchive.org/music/holiznacc0/after-dark/serial-1/) |
 | After a boss | [Fire Place](https://freemusicarchive.org/music/holiznacc0/winter-lofi/fire-place/) |
 | Story scenes | [Quiet Village 3](https://freemusicarchive.org/music/holiznacc0/gamer-soundtrack-quiet-towns/quiet-village-3/) |
@@ -30,6 +31,7 @@
 **Sounds:** real recordings from [Freesound](https://freesound.org), all CC0 1.0, found through the FSD50K collection. They were cut, layered and shifted in pitch for the game. Sahan's grunts are one person, Halgrimm. The numbers are Freesound sound numbers.
 - Abyssmal: slashkut.wav (35213)
 - adcbicycle: 1.wav (13853), 21.wav (13873)
+- AudioPapkin: Big impact.wav (430977)
 - BuddyGuyTrask: Various Slaps.wav (326954)
 - deleted_user_6479820: Swish Toss (402657), Sword Movement Single 3 (395264), Whip Crack Swish (394099)
 - Dr. Macak: ding.wav (434627)
@@ -54,14 +56,14 @@
 - monte32: Wind_Chime_Monte_00.wav (361427)
 - Pinball_Wiz: Sword Swipes (380488)
 - PureAudioNinja: Electricity 4 (341612)
-- qubodup: swosh swinging sword 37.flac (60024)
+- qubodup: swosh swinging sword 37.flac (60024), Gong (157432)
 - Reitanna: weird screech.wav (252257)
 - Remedial: Cannon 808'd kick.wav (135549)
 - rezidentevil: hard breath.wav (396048)
 - ryancacophony: singing bell hit 1.wav (202018)
 - s-light: Thunder big (414050)
 - saeho90: Horse walk with shoes (345656)
-- Samulis: Cello Section - vibrato sustain - B2 (susvib_B1_v1_1.wav) (372815), Cello Section - vibrato sustain - D3 (susvib_D2_v1_1.wav) (372819), Cello Section - vibrato sustain - E2 (susvib_E1_v1_2.wav) (372822), Gong (gong_hit_mf.wav) (375533), Windchimes (windchimes_desc1.wav) (375627)
+- Samulis: Cello Section - vibrato sustain - B2 (susvib_B1_v1_1.wav) (372815), Cello Section - vibrato sustain - D3 (susvib_D2_v1_1.wav) (372819), Cello Section - vibrato sustain - E2 (susvib_E1_v1_2.wav) (372822), Gong (gong_hit_mf.wav) (375533), Windchimes (windchimes_desc1.wav) (375627), Gong (gong_hit_ff_hard.wav) (375531), Gong (gong_roll_medium_ff.wav) (375549)
 - suonidigenova: Bell_5_times.wav (55033)
 - SuzyFox: Singing bowl (280206)
 - tlcolbe: Head dunk into bathtub_big water splash.wav (406665)

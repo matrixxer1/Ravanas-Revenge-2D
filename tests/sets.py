@@ -1,0 +1,26 @@
+import asyncio
+from run import session
+J="""()=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x===undefined?'':'  '+JSON.stringify(x)));
+ const NEWG=(k,a2)=>{MENU.length=0;cine=null;load=null;S=NEW();S.F={introSeen:1,ox:1,kite:1};S.seen.tut=1;for(const q of ['lp1','s33','s37','b1','b2','rip','hide'])S.seen[q]=1;for(const r in ROOMN)S.met['r'+r]=1;S.weps=Object.keys(WEP);S.arms=Object.keys(ARM);S.wep=SETS[k].w;S.arm=a2||SETS[k].a;killed={};enterRoom('C2',12,37.4,.5);mode='play';actors=[];foes=[];camps=[];trigs=[];pop=null;pops=[];stop=0;slow=0;run(2);};
+ const run=n=>{for(let i=0;i<n;i++){pl.st=maxSt();step();}}, dummy=(d,o={})=>{const f=mkFoe(o.t||'walker',pl.x+Math.cos(o.a===undefined?.5:o.a)*d,pl.y+Math.sin(o.a===undefined?.5:o.a)*d,{});f.def={...f.def,sp:0,elite:o.el||0,boss:0};f.hp=f.max=o.hp||1e5;f.pmax=1e9;f.st='rec';f.wait=1e9;foes.push(f);return f;}, act=(k,n=70)=>{pl.buf=[k,12];run(n);};
+ // one piece alone does nothing
+ for(const k in SETS){NEWG(k,'crest');const f=dummy(1.4);for(let i=0;i<6;i++)act('atk',50);act('heavy',90);ok(k+': weapon alone wakes nothing',!SX.k&&!SX.th.length&&!SX.sig&&!SX.bolts.length&&!SX.bell&&!SX.faces.length);}
+ NEWG('storm');ok('pop-up the first time a pair is worn',pop&&pop.t===SETS.storm.n);{const a=dummy(1.4),b=dummy(3.2,{a:.9}),c=dummy(3.4,{a:.1}),d=dummy(9,{a:.5});let bo=0;const o=boltAt;let n=0;for(let i=0;i<5;i++){act('atk',50);}ok('storm: fifth blow calls the bolt and it reaches two more, not the far one',b.hp<1e5&&c.hp<1e5&&d.hp===1e5&&SX.n===0,[a.hp,b.hp,c.hp,d.hp]);b.wait=1;run(4);const w=b.st;SX.n=4;pl.buf=['atk',12];let st=0;for(let i=0;i<40;i++){step();if(b.st==='rec'&&b.wait===28)st=1;}ok('storm: small ones are stunned',st===1,w);}
+ NEWG('thread');{const a=dummy(1.4),b=dummy(1.9,{a:1.0}),e=dummy(1.9,{a:0,el:1});for(let i=0;i<3;i++)act('atk',48);const n0=SX.th.map(q=>q.n);b.x+=3;b.y+=2;e.x+=2.5;const bx=b.x,ex=e.x,h=b.hp;act('heavy',26);run(20);ok('thread: sewn mobs are pulled in, minibosses stay',n0.length===3&&hyp(b.x-pl.x,b.y-pl.y)<2.6&&e.x===ex,[n0,hyp(b.x-pl.x,b.y-pl.y).toFixed(2)]);ok('thread: pulled mob is on good ground and hurt',R.free(b.x,b.y,b.gz)&&b.hp<h);run(60);ok('thread: threads are used up',!SX.th.length&&!SX.yk.length);act('atk',50);SX.th.forEach(q=>q.t=719);run(3);ok('thread: threads fall off with time',!SX.th.length);
+  NEWG('thread');const f=dummy(1.4);act('atk',40);f.hp=1;act('atk',50);ok('thread: a dead mob drops its thread',!SX.th.length);}
+ NEWG('bell');{const a=dummy(1.4),b=dummy(4.6,{a:.9}),c=dummy(9);SX.sig=9;act('atk',50);ok('bell: tenth sign lit',SX.sig===10);const h=b.hp;act('heavy',70);ok('bell: rings, burns, and reaches 4.6 m but not 9 m',b.hp<h&&c.hp===1e5&&SX.sig===0&&b.burn>0,[h-b.hp]);run(260);ok('bell: fire goes out',!SX.gr.length&&!SX.bell&&!(b.burn>0));SX.sig=10;pl.buf=['heavy',12];run(8);const had=!!SX.bell;pl.inv=0;hitPl(10,{x:pl.x+1,y:pl.y});run(12);ok('bell: being hit stops it, and the signs stay lit',had&&!SX.bell&&SX.sig===10);}
+ NEWG('face');{pl.hp=50;for(let i=0;i<5;i++){const f=dummy(3);killFoe(f);}run(2);ok('faces: fifth kill wakes one',SX.faces.length===1);for(let i=0;i<30;i++)killFoe(dummy(3));ok('faces: three at most',SX.faces.length===3,SX.kc);run(40);const near_=dummy(1.6),h=pl.hp;pl.inv=0;pl.act=null;const r=hitPl(60,{x:near_.x,y:near_.y,kind:'parry'});ok('faces: a mask takes the whole blow and screams',pl.hp===h&&SX.faces.length===2&&near_.hp<1e5&&r==='miss');run(50);S.arm='boat';run(2);ok('faces: gone when the coat comes off',!SX.faces.length);S.arm='faces';S.wep='knife';run(2);for(let i=0;i<4;i++)killFoe(dummy(3));ok('coat alone: four kills are not enough',!SX.faces.length);killFoe(dummy(3));ok('coat alone: fifth kill wakes one',SX.faces.length===1);for(let i=0;i<20;i++)killFoe(dummy(3));ok('coat alone: two at most',SX.faces.length===2);const h2=pl.hp;pl.inv=0;hitPl(60,{x:pl.x+1,y:pl.y,kind:'parry'});ok('coat alone: takes the blow',pl.hp===h2&&SX.faces.length===1);
+  const e=dummy(1.4,{el:1,hp:1000});SX.kc=0;hurtFoe(e,125,0,{sup:1});ok('coat: an eighth of a miniboss counts as a kill',SX.kc===1,e.hp);enterRoom('C1',...LAMPP.C1);mode='play';run(3);ok('faces: come along to the next area',SX.faces.length===1);}
+ NEWG('dance');{const a=dummy(4);act('atk',60);const h=a.hp;ok('dance: nothing without a dodge',h===1e5);act('dodge',40);pl.yaw=Math.atan2(a.y-pl.y,a.x-pl.x);act('atk',60);ok('dance: feathers after a dodge',a.hp<1e5,1e5-a.hp);const h2=a.hp;run(140);act('atk',60);ok('dance: only once',a.hp===h2);}
+ // death, save and old save
+ NEWG('face');for(let i=0;i<5;i++)killFoe(dummy(3));S.arm='faces';pl.inv=0;while(SX.faces.length)faceBreak({});hitPl(9999,{x:pl.x+1,y:pl.y});run(220);ok('death: comes back with no masks',mode!=='defeat'||SX.faces.length===0,[mode,SX.faces.length]);
+ // the chest
+ MENU.length=0;S=NEW();S.F={introSeen:1,ox:1,kite:1};S.seen.tut=1;enterRoom('C2',5,37.2,Math.PI);mode='play';run(3);give('arms','faces');ok('chest: gives the coat',S.arms.includes('faces'));
+ // falling shouts are shouts
+ ok('falling uses shouts, not story lines',!/h1|h2/.test(fallPl.toString()+airTick.toString()));
+ return out;}"""
+async def f(pg,shot,errs):
+    await pg.evaluate("TEST.hold=1")
+    for l in await pg.evaluate(J): print(l)
+    print(errs[:3])
+asyncio.run(session(f,1440,810))

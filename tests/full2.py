@@ -53,11 +53,14 @@ R="""(diff,seed,opt)=>{ let s=seed; Math.random=()=>{s=(s*16807)%2147483647;retu
  return JSON.stringify({diff,T,log,room,mode,lamp:S.lamp,dmg:S.dmgTaken,deaths:S.deaths,arms:S.arms,weps:S.weps,sups:S.sups,notes:S.notes.length,heart:S.heart,edge:S.edge,goal:S.goal}); }"""
 async def f(pg,shot,errs):
     await pg.evaluate("TEST.hold=1"); await pg.evaluate(open(HERE/'bot2.js').read())
+    pr=json.loads(sys.argv[2]).get('pair') if len(sys.argv)>2 else None
+    if pr: await pg.evaluate("(k)=>{const s0=step;window.CNT={bolt:0,pull:0,ring:0,brk:0,thr:0};for(const [n,c] of [['boltAt','bolt'],['pullAll','pull'],['ringBell','ring'],['faceBreak','brk'],['featherThrow','thr']]){const f=eval(n);window.__f=(...a)=>{CNT[c]++;return f(...a);};eval(n+'=window.__f');}step=()=>{if(mode==='play'||mode==='defeat'){const P=SETS[k];S.weps.includes(P.w)||S.weps.push(P.w);S.arms.includes(P.a)||S.arms.push(P.a);S.wep=P.w;S.arm=P.a;}s0();};}",pr)
     ds=[int(x) for x in (sys.argv[1] if len(sys.argv)>1 else '1').split(',')]; opt=json.loads(sys.argv[2]) if len(sys.argv)>2 else {}
     for d in ds:
         r=json.loads(await pg.evaluate(f"({R})({d},7,{json.dumps(opt)})"))
         for k,v in r.items():
             if k in('T','log'): print(k); [print('   ',x) for x in v]
             else: print(k,v)
+        if pr: print('CNT',await pg.evaluate('JSON.stringify(CNT)'))
         if errs: print(errs[:3]); break
 if __name__=='__main__': asyncio.run(session(f))

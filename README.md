@@ -44,7 +44,19 @@ Press M for a map of the place you are in. It fills in as you walk.
 
 Region 3 is tougher. In each of its four wide areas, one group has four waves, and two other groups send four creatures in their third wave.
 
-24 chests are sealed, eight in each region. A chest opens once every wave of the group guarding it is beaten, and it always holds a weapon, a piece of armour or a charm.
+25 chests are sealed: eight in Region 1, eight in Region 2 and nine in Region 3. A chest opens once every wave of the group guarding it is beaten, and it always holds a weapon, a piece of armour or a charm.
+
+### Pairs
+
+There are 10 weapons and 10 pieces of armour. Five weapons have a piece of armour made for them, and wearing both gives you an extra ability.
+
+| Pair | Ability |
+| --- | --- |
+| Feather Fan, Dancer's Silk | The first light strike after a dodge throws three steel feathers |
+| Storm Urumi, Rain Mantle | Every fifth blow that lands calls down lightning, which jumps to two more creatures |
+| Weaver's Needle, Thread Shroud | Every blow sews a thread, and a heavy attack drags everything sewn to your blade |
+| Night Scythe, Coat of Ten Faces | Up to three masks circle you, bite what you hit, take a blow each, and scream when they break |
+| Bell Cleaver, Halo Mail | Every blow lights one of ten signs, and with all ten lit a heavy attack brings down a burning bell |
 
 | Difficulty | Time to parry | Time for a perfect dodge | Damage you take |
 | --- | --- | --- | --- |
@@ -102,6 +114,7 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/10c_weave.js` | The masked dancer and the Thread Weaver |
 | `src/08g_sun.js` | Mist, sunbeams and mirrors, floating stones, reflections with a will of their own |
 | `src/04d_gear2.js` | The newest weapons and armour, and gear worn in story scenes |
+| `src/08i_sets.js` | The five pairs, their abilities and effects, and the Coat of Ten Faces |
 | `src/07e_bubble.js` | Speech bubbles |
 | `src/09n_trader.js` | The pedlar and what he sells |
 | `src/10b_gear.js` | The lamp screen |
@@ -142,6 +155,9 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python reg1.py` | Region 1 start to finish with every side path. Add `1 '{"skip":1}'` for the main road only |
 | `python reg2.py` | Portals, shortcuts, lamps, saves, story replays |
 | `python bugs16.py` | Sixteen old bugs in saves, charms, lamps, chests and boss scenes stay fixed |
+| `python sets.py` | Every rule of the five pairs |
+| `python setfuzz.py` | Random fights with every pair, checking that nothing leaves the ground |
+| `python ray.py` | Each sunbeam opens its lock, then goes out and stays out |
 | `python place.py` | Every group keeps to the wave rules, and every chest is guarded and can be reached |
 | `python waves.py` | Region 3: every wave of every group arrives complete |
 | `python chests.py` | Every sealed chest opens from any side, and gives what is inside |

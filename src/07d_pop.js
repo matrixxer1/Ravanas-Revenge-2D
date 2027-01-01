@@ -26,7 +26,7 @@ function popTick() {
   if (pop.k === 'page' && pop.age > 20 && hyp(pop.x - pl.x, pop.y - pl.y) > 3) { popNext(); return; }
   const n = pop.k === 'item' ? pop.life : pops.length ? min(pop.life, max(300, readT(pop.s) * 66)) : pop.life; if (pop.age > n) popNext();
 }
-const closeKey = () => inp.dev === 'mouse' ? cap_('Left click') + ' or ' + cap_(pretty(kc('close'))) : keyName('close');
+const closeKey = () => inp.dev === 'touch' ? cap_('Tap') : inp.dev === 'mouse' ? cap_('Left click') + ' or ' + cap_(pretty(kc('close'))) : keyName('close');
 const footIc = (x, y, s) => { const i = foot.ic; if (!i) return; if (ICO[i]) drawIcon(i, x, y, s); else sign(i, x + 1, y + 1, foot.c); };
 // the box has a picture layer of its own with finer pixels, so it stays small and the words stay sharp
 const PLW = 224, PLH = 250; let PCV, PCX, PIMG, POUT, PK = 2, popUsed = false;

@@ -15,4 +15,4 @@ function gyrStart() { // iPhones only allow this from a tap, after asking the pl
 }
 addEventListener('touchend', gyrStart, { passive: true }); addEventListener('orientationchange', gyrHold);
 const gyrOn = () => GYR.has && OPT.gyro !== 0 && performance.now() - GYR.at < 600;
-const lookXY = () => { const r = inp.rs || [0, 0]; if (gyrOn()) return [GYR.x, GYR.y]; if (hyp(r[0], r[1]) > .15 || inp.dev === 'pad') return [r[0], -r[1]]; return coarse() ? [0, 0] : [(inp.mx - 1) / VW * 2 - 1, 1 - (inp.my - 1) / VH * 2]; };
+const lookXY = () => { const r = inp.rs || [0, 0]; if (TCH.m && !gyrOn()) return [(inp.mx - 1) / VW * 2 - 1, 1 - (inp.my - 1) / VH * 2]; if (gyrOn()) return [GYR.x, GYR.y]; if (hyp(r[0], r[1]) > .15 || inp.dev === 'pad') return [r[0], -r[1]]; return coarse() ? [0, 0] : [(inp.mx - 1) / VW * 2 - 1, 1 - (inp.my - 1) / VH * 2]; };

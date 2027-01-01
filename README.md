@@ -6,7 +6,15 @@ This is the pixel version. The 3D game is a separate project.
 
 ## Play
 
-Open `Ravanas_Revenge_2D.html` in Chrome or Edge. Keep the `music` folder and `models.js` next to it. The songs are in the folder, and `models.js` holds the finest models of the pause scenes. It works offline with nothing to install. Without them the game still plays, only without music and with simpler models. Your progress is saved in the browser.
+`Ravanas_Revenge_2D.html` is the whole game in one file (78 MB): code, songs, sounds, voices and models. It needs nothing beside it, works offline and has nothing to install. Your progress is saved in the browser.
+
+| Device | How to open it |
+| --- | --- |
+| Windows, Mac, Linux | Double-click the file. Chrome or Edge work best |
+| Android | Save the file, tap it in the Files app and choose Chrome. Android may not let a file save your progress. The pause menu says so if that happens |
+| iPhone and iPad | Apple does not let a file like this run. Play it from a web link instead (see `python build.py web` below) |
+
+On a phone or tablet, buttons appear with the first touch: a stick under the left thumb, and strike, heavy, dodge, shield, gourd, super and lock-on around the right one. Tap a prompt to use it. They go away as soon as you use a key, the mouse or a pad.
 
 | Action | Keyboard | PlayStation pad |
 | --- | --- | --- |
@@ -155,6 +163,7 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 | `src/10f_mini.js` | The small map in the corner |
 | `src/10i_got.js` | Holding up an item you just got, and its card |
 | `src/10j_look.js` | Looking around in the pause scenes with the mouse, the stick or a phone |
+| `src/10l_touch.js` | The touch controls |
 | `src/10k_again.js` | The gate of still water, where you fight bosses again |
 | `src/12a_scene_eng.js` to `src/12z_scene_end.js` | The 3D pixel engine, the main menu and the 16 pause scenes |
 | `src/12zz_scene_thread.js` | Runs those scenes in a thread of their own. Where a browser cannot do that, they run inside the game as before |
@@ -168,7 +177,7 @@ Keys can be changed under Pause, Controls. If you ever get stuck, choose Pause, 
 ## Change and rebuild
 
 1. Edit a file in `src/`.
-2. Run `python build.py` (Python 3, nothing else needed).
+2. Run `python build.py` (Python 3, nothing else needed). `python build.py web` also makes a `web` folder for a web page, which loads the songs and models as it needs them. Put the `music` folder inside it.
 3. Open `Ravanas_Revenge_2D.html` again.
 
 ## Tests
@@ -216,6 +225,8 @@ They need Google Chrome and `pip install playwright`. Run them from the `tests` 
 | `python pmenu.py` | Every word in every pause scene, by keyboard |
 | `python pmouse.py` | The same with the mouse, and a real click |
 | `python pstill.py` | The still pause screen: nothing is drawn while it rests, and one picture for each word you choose |
+| `python palone.py` | The one file alone in an empty folder, in three browser engines: nothing is asked for beside it, and every song opens |
+| `python ptouch.py` | The game by finger on a phone and a tablet: menus, walking, every button, lamp and pause |
 | `python pthread.py` | The pause menus as a player gets them: the game running, real keys and a real mouse |
 | `python whole.py 1` | The whole game, start to finish. 0, 1 or 2 is the difficulty |
 | `python quiet.py` | How many voices and sounds play beside worshippers, in a fight, and while falling again and again |

@@ -2,3 +2,4 @@ tests/out/
 __pycache__/
 *.pyc
 tests/out_*.png
+web/
